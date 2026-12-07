@@ -69,11 +69,6 @@
    "valeur": "+ 2 000",
    "libelle": "pulls de classe chaque année",
    "ordre": 4
-  },
-  {
-   "valeur": "400",
-   "libelle": "participants au LLG MUN 2026",
-   "ordre": 5
   }
  ],
  "pages": [
@@ -82,7 +77,7 @@
    "rubrique": "la-mdl",
    "titre": "Qui sommes-nous ?",
    "chapo": "La Maison des Lycéens (MDL) est l'association des élèves du lycée Louis-le-Grand. Créée en 2013, elle est gérée par les élèves, pour les élèves : onze élus, lycéens et préparatoriens, la dirigent bénévolement.",
-   "corps": "[video]\n\n## Notre mission\nFédérer les initiatives culturelles, artistiques, humanitaires et sportives des élèves, et leur donner les moyens de les réaliser. Concrètement, la MDL finance et accompagne les clubs, organise les soirées et les grands événements du lycée, fait fabriquer les pulls de classe, réalise le yearbook et fait vivre la tradition théâtrale et musicale de Louis-le-Grand.\n\n## Nos principes\n**Par et pour les élèves.** Toutes les décisions, y compris financières, sont prises par des élèves élus.\n\n**Ouverte à tous.** Lycéens comme étudiants des classes préparatoires peuvent adhérer, voter et se présenter.\n\n**Neutre.** La MDL est indépendante de toute organisation politique, commerciale ou religieuse.\n\n**Bénévole.** Aucun élu n'est rémunéré.\n\n[chiffres]\n\n## Où nous trouver\nLa salle de la MDL se trouve dans la cour d'honneur, au premier étage du bâtiment qui sépare la cour d'honneur de la cour des sports, juste à côté du foyer. C'est là que se réunissent les élus et de nombreux clubs.\n\n[Voir sur le plan du lycée →](/evenements/plan?lieu=mdl)\n\nAdresse e-mail : mdl.llg.contact@gmail.com\n\n[adherer]",
+   "corps": "[video]\n\n## Notre mission\nFaire vivre le lycée en dehors des cours. La MDL fédère les initiatives culturelles, artistiques, sportives et solidaires des élèves et leur donne les moyens de les réaliser : un budget, des salles, du matériel, des contacts et un cadre. Le ministère de l'Éducation nationale la définit comme un lieu d'autonomie, de créativité et d'apprentissage de la responsabilité : c'est exactement ce que nous essayons d'être.\n\n## Nos principes\n[principes]\n\n## Ce que nous faisons, concrètement\n- **Les clubs.** Une trentaine de clubs créés par des élèves, des échecs à la robotique, financés et accompagnés par la MDL. [Voir les clubs](/clubs)\n- **Le théâtre et la musique.** La MDL rémunère une professeure de théâtre et le chef du chœur et de l'orchestre Musica, et soutient les troupes d'élèves. [Le pôle Théâtre](/clubs/theatre) · [Musica](/clubs/musica)\n- **Les soirées et les événements.** Une trentaine de rendez-vous par an : Fête du lycée, bals, LLG Got Talent, journées à thème, tournois contre d'autres lycées. [Événements et services](/evenements)\n- **Les services.** Les pulls de classe (près de 2 000 par an), les photos de classe et le yearbook. [Les pulls](/evenements/pulls)\n- **Les grands projets.** Le LLG MUN, simulation des Nations unies qui a réuni près de 400 participants en 2026, et la MEP, simulation parlementaire. [LLG MUN](/clubs/llg-mun)\n- **Les lieux.** Le foyer et la salle de la MDL, ouverts aux élèves et aux clubs. [Les salles](/evenements/foyer)\n\n## Qui peut en faire partie ?\nTous les élèves de Louis-le-Grand, du secondaire comme des classes préparatoires. L'adhésion coûte 15 € pour l'année 2026-2027 ; elle donne accès aux activités réservées aux membres, au vote en assemblée générale et aux élections, et permet de se présenter au conseil d'administration. Personne ne doit renoncer à adhérer pour des raisons d'argent : en cas de difficulté, écris-nous en toute discrétion.\n\n## Une association loi 1901\nLa MDL est une association au sens de la loi du 1er juillet 1901, dont le siège est au lycée. Une circulaire du ministère de l'Éducation nationale du 29 janvier 2010 a demandé que les Maisons des lycéens remplacent les anciens foyers socio-éducatifs, et la loi du 28 juillet 2011 permet aux mineurs de plus de 16 ans de créer et de diriger une association. Notre budget est distinct de celui du lycée : il est voté par les élus et présenté chaque année aux adhérents. La MDL agit avec l'autorisation du proviseur, à qui elle rend compte régulièrement. [Comment fonctionne la MDL](/la-mdl/fonctionnement)\n\n## La MDL et le CVL\nOn confond souvent les deux. Les élus de l'une et de l'autre sont des élèves, mais leurs rôles sont différents et complémentaires.\n\n[mdl-cvl]\n\n## Où nous trouver\nLa salle de la MDL se trouve dans la cour d'honneur, au premier étage du bâtiment qui sépare la cour d'honneur de la cour des sports, juste à côté du foyer. C'est là que se réunissent les élus et de nombreux clubs.\n\n[Voir sur le plan du lycée →](/evenements/plan?lieu=mdl) · Adresse e-mail : mdl.llg.contact@gmail.com\n\n[adherer]",
    "image": "",
    "ordre": 1,
    "publie": "oui"
@@ -91,9 +86,9 @@
    "slug": "histoire",
    "rubrique": "la-mdl",
    "titre": "Notre histoire",
-   "chapo": "De la circulaire de 2010 au LLG MUN : comment des élèves ont pris en main la vie de leur lycée.",
-   "corps": "[frise]\n\n**Avant la MDL.** Jusqu'en 2013, la vie culturelle du lycée reposait sur le foyer socio-éducatif, alimenté par les dons des familles et géré avec l'administration. Tous les élèves en faisaient partie sans le savoir, et obtenir un financement pour un projet restait compliqué. À côté vivait Musica, l'association du chœur et de l'orchestre, créée en 2011.\n\n**2013 : des élèves prennent les choses en main.** En 2010, le ministère invite les lycées à remplacer leurs foyers par des Maisons des lycéens, entièrement gérées par les élèves. En 2011, la loi permet aux mineurs de plus de 16 ans de créer et de diriger une association. À Louis-le-Grand, un élève passionné de droit, Rayane Fecih, rédige les premiers statuts. La première élection a lieu dans l'amphithéâtre Patrice-Chéreau, à main levée. Zakary Hammoutou, alors en classe préparatoire, s'y présente presque par hasard, pour aider à apaiser les tensions entre candidats. Il est élu : il devient le premier président de la MDL.\n\n**Tout inventer.** Il faut alors tout apprendre : ce que sont des statuts, comment ouvrir un compte bancaire, souscrire une assurance, récupérer les fonds de l'ancien foyer. La MDL intègre Musica, dont la gestion pesait sur une seule élève, et la laisse organiser librement ses activités. Elle travaille main dans la main avec le Conseil de la vie lycéenne : réunions communes, répartition des rôles, rendez-vous avec le proviseur.\n\n**Les premières traditions.** En quelques mois, la MDL relance un journal lycéen, absent depuis des années : Le Capharnaüm naît en 2014. Elle soutient les troupes de théâtre de façon équitable, centralise la commande des pulls de classe, jusque-là gérée classe par classe, et organise la première grande soirée annuelle du lycée, une tradition qui dure toujours. Elle invite aussi des personnalités : Robert Badinter vient parler de la peine de mort devant les élèves.\n\n**Un dragon hélicoptère.** Pour le logo, les élus lancent un petit concours. L'époque est à Game of Thrones et aux dragons : le dessin retenu, un dragon hélicoptère, est jugé « à la fois absurde et génial ». Il est toujours là.\n\n**Depuis.** Chaque année, un nouveau conseil d'administration reprend le flambeau. La MDL a élargi ses activités : yearbook, LLG Got Talent, bals, LLG MUN, journées à thème, tournois inter-lycées. En 2025-2026, elle compte un record de 30 clubs. En 2023-2024, elle a fêté ses dix ans avec ses anciens présidents.\n\n> *« Je ne perds jamais : soit je gagne, soit j'apprends. »* C'était la devise des premiers élus, empruntée à Nelson Mandela.\n\n[Lire l'interview du fondateur →](/archives/temoignages) · [Toute l'histoire, année par année →](/archives)",
-   "image": "",
+   "chapo": "Comment un dragon-hélicoptère s'est posé sur la montagne Sainte-Geneviève.",
+   "corps": "[aside:frise]\n\n## Avant la MDL\nJusqu'en 2013, la vie culturelle du lycée reposait sur le foyer socio-éducatif (FSE), alimenté par les dons des familles et géré avec l'administration. Tous les élèves en faisaient partie sans le savoir : sans cotisation, personne n'avait le sentiment d'appartenir à une association, et obtenir de l'argent pour un projet relevait du parcours du combattant. Résultat : environ 30 000 € dormaient sur le compte du foyer. Le Conseil de la vie lycéenne, lui, représentait les élèves depuis le début des années 2000, mais sans budget propre. À côté vivait Musica, l'association du chœur et de l'orchestre, créée en 2011 par des surveillants d'internat et des élèves.\n\n## 2013 : une élection pas comme les autres\nEn 2010, le ministère invite les lycées à remplacer leurs foyers par des Maisons des lycéens, entièrement gérées par les élèves ; en 2011, la loi permet aux lycéens de plus de 16 ans de diriger une association. À Louis-le-Grand, un élève passionné de droit, Rayane Fecih, rédige les premiers statuts. La première élection a lieu dans l'amphithéâtre Patrice-Chéreau, à main levée, devant le CPE, M. Boulben.\n\nDeux candidats s'affrontent pour la présidence, et l'entente entre eux est loin d'être parfaite. Zakary Hammoutou, alors en classe préparatoire au lycée et venu « juste pour aider », se présente à son tour pour éviter que l'association ne naisse dans la dispute : il espère au mieux devenir vice-président. Surprise : presque toute la salle vote pour lui. Il devient, un peu malgré lui, le premier président de la MDL, avec Rayane Fecih comme vice-président et Victor Amblard comme secrétaire général.\n\n## Tout inventer\nIl faut alors tout apprendre : ce que sont des statuts, comment déclarer une association, ouvrir un compte en banque, souscrire une assurance, récupérer l'argent de l'ancien foyer. Chaque étape en conditionne une autre : pas de compte sans statuts déclarés, pas de statuts sans signatures. L'équipe avance par essais et erreurs, corrige les statuts dès qu'un oubli apparaît, et prend des comptes rendus de chaque réunion.\n\nTrès vite, la MDL et le CVL décident d'unir leurs forces : réunions communes, organigramme partagé, rendez-vous groupés avec le proviseur. Des élèves non élus mais très investis participent aux réunions. Zakary, également élu au conseil d'administration du lycée, fait le lien avec la direction.\n\n## Musica rejoint la MDL\nMusica vivait seule, avec des adultes et des élèves, et c'était une élève de première qui tenait les comptes. Entre un compte bancaire qui continuait de prélever des frais et une assurance payée trois ans de suite sans qu'on s'en aperçoive, la gestion devenait un casse-tête. En décembre 2013, Musica devient une branche de la MDL : elle garde son autonomie musicale, et la MDL prend en charge la banque, l'assurance et la rémunération du chef d'orchestre.\n\n## Les premières traditions\n- **Les pulls de classe.** Avant la MDL, chaque délégué commandait et faisait payer les pulls de sa classe. La MDL centralise tout en une seule grande commande, et chaque classe garde le choix de son motif.\n- **La soirée annuelle du lycée.** La première a failli coûter très cher : des devis à cinq chiffres, une salle à trouver, des règles de sécurité à découvrir, et un intermédiaire qui voulait faire signer un contrat douteux, évité de justesse. Les billets se vendaient alors à la sortie de la cantine, avant de passer en ligne. La tradition dure toujours.\n- **Le journal.** Le lycée avait eu un journal régulier jusqu'en mai 1968, puis plus rien, ou presque. La MDL promet de financer quiconque monte un projet sérieux : Le Capharnaüm naît en 2014.\n- **Le théâtre.** Plutôt que de laisser une seule troupe capter les moyens, la MDL finance équitablement tous les projets sérieux.\n\n## Ouvrir le lycée\nLa MDL invite des personnalités : Robert Badinter vient parler de la peine de mort et de l'état de la justice dans le monde, et Thomas Piketty passe lui aussi par le lycée. Elle tisse des liens avec Henri-IV et d'autres lycées, participe aux rencontres entre Maisons des lycéens, et écrit à un lycée parisien dont des élèves avaient été moqués par des élèves de Louis-le-Grand dans un reportage télévisé, pour proposer de se rencontrer. Après les attentats de janvier 2015, elle aide une élève de seconde à monter une exposition de dessins.\n\n## Un dragon-hélicoptère\nIl fallait un logo. Un petit concours est lancé, à l'époque où Game of Thrones et ses dragons sont sur toutes les lèvres. Le dessin retenu, un dragon-hélicoptère, est jugé « à la fois absurde et génial ». Il n'a jamais quitté la MDL.\n\n## Transmettre\nLa plus grande fierté des fondateurs : que la MDL ait survécu à leur départ. Une association d'élèves change d'équipe tous les ans ; elle ne dure que si chaque bureau prépare le suivant, en associant très tôt des élèves plus jeunes. C'est ainsi que Loan Nguyen, qui avait rejoint l'équipe dès la seconde, en devient la deuxième présidente. Dix ans plus tard, en 2023-2024, la MDL a réuni ses anciens présidents pour fêter son anniversaire.\n\n## Depuis\nChaque année, un nouveau conseil d'administration reprend le flambeau. La MDL a élargi ses activités : yearbook, LLG Got Talent, bals, LLG MUN, journées à thème, tournois inter-lycées. En 2025-2026, elle compte un record de 30 clubs.\n\n> *« Je ne perds jamais : soit je gagne, soit j'apprends. »* La phrase, attribuée à Nelson Mandela, était la devise des premiers élus.\n\n[Lire le témoignage de Zakary Hammoutou →](/archives/temoignages) · [Toute l'histoire, année par année →](/archives)",
+   "image": "https://drive.google.com/file/d/1cjG7QfVICh3R88k-jUCdppSgQnZSUICO/view",
    "ordre": 2,
    "publie": "oui"
   },
@@ -102,7 +97,7 @@
    "rubrique": "la-mdl",
    "titre": "L'équipe 2026-2027",
    "chapo": "Onze élèves élus par les adhérents en février 2026 dirigent la MDL cette année. Ils se réunissent en conseil d'administration et se répartissent les projets : clubs, soirées, pulls, yearbook, communication.",
-   "corps": "[equipe]\n\n[Écrire au bureau →](/aide/contacts) · [Tous les bureaux depuis 2013 →](/archives/bureaux)",
+   "corps": "[pleine-page]\n[equipe]\n\n[Écrire au bureau →](/aide/contacts) · [Tous les bureaux depuis 2013 →](/archives/bureaux)",
    "image": "",
    "ordre": 3,
    "publie": "oui"
@@ -112,7 +107,7 @@
    "rubrique": "la-mdl",
    "titre": "Comment fonctionne la MDL ?",
    "chapo": "Une association loi 1901, dirigée par des élèves élus, qui rend des comptes à ses adhérents.",
-   "corps": "[schema-fonctionnement]\n\n**Les adhérents.** Tout élève qui paie sa cotisation (15 € en 2026-2027) devient membre. Il dispose d'une voix à l'assemblée générale et vote pour élire le conseil d'administration. L'adhésion n'est jamais obligatoire, mais certaines activités sont réservées aux adhérents.\n\n**L'assemblée générale.** Elle réunit tous les membres au moins une fois par an, en janvier. Le bureau y présente les activités et les comptes, et les adhérents débattent des orientations.\n\n**Le conseil d'administration.** Onze élèves au plus, élus pour un an. Il se réunit au moins trois fois par an et décide à la majorité : budget des clubs, organisation des événements, dépenses.\n\n**Le bureau.** Élu par le conseil parmi ses membres : président, secrétaire général, trésorier, et le cas échéant leurs adjoints et un vice-président. Il prépare et applique les décisions du conseil.\n\n**Les élections.** Les candidatures s'ouvrent en janvier ; le vote a lieu début février. Les élus suivent l'équipe en place jusqu'en juin, puis prennent leurs fonctions à la rentrée : c'est la passation.\n\n**Les clubs.** Chaque club a un ou deux responsables, élèves adhérents, qui présentent leur projet et leur budget à la MDL.\n\n**Avec le lycée.** La MDL agit avec l'autorisation du proviseur et lui présente régulièrement ses activités ; ses comptes sont transmis chaque année au conseil d'administration du lycée. Elle organise des réunions régulières avec la direction et le Conseil de la vie lycéenne pour coordonner les projets.\n\n## Les statuts\nStatuts adoptés le 25 septembre 2013 ; modifiés en assemblée générale le 5 octobre 2016 et le 18 avril 2019 ; modifications approuvées le 24 mai 2022. Le PDF de la version en vigueur est dans les [documents](/aide/documents).",
+   "corps": "## Qui décide quoi\n[organigramme]\n\n## Le rôle de chacun\n[fonctionnement]\n\n## L'année de la MDL\n[annee-mdl]\n\n## Avec le lycée\nLa MDL agit avec l'autorisation du proviseur et lui présente régulièrement ses activités ; ses comptes sont transmis chaque année au conseil d'administration du lycée. Elle organise des réunions régulières avec la direction et le Conseil de la vie lycéenne pour coordonner les projets. [La MDL et le CVL](/la-mdl#s-la-mdl-et-le-cvl)\n\n## Les statuts\nLes statuts ont été adoptés à la création de l'association, le 25 septembre 2013. Ils ont été modifiés trois fois, chaque fois par un vote de l'assemblée générale : le 5 octobre 2016, le 18 avril 2019 et le 24 mai 2022.\n\n[statuts]",
    "image": "",
    "ordre": 4,
    "publie": "oui"
@@ -122,7 +117,7 @@
    "rubrique": "la-mdl",
    "titre": "Où va ton adhésion ?",
    "chapo": "La MDL ne reçoit pas de subvention : elle vit des adhésions, des pulls, des soirées et du yearbook. L'argent des adhésions finance avant tout ce qui ne rapporte rien : les ateliers Musica et Théâtre, le matériel des clubs, les journées à thème et une partie des soirées, pour garder des prix bas.",
-   "corps": "[budget]\n\nLe résultat 2025-2026 est calculé à partir des postes du rapport annuel. Les années précédentes seront ajoutées par la trésorerie.\n\n## Les pulls, vendus à prix coûtant\n1 936 pulls commandés en 2022-2023, 1 974 en 2023-2024, 2 100 en 2024-2025, 1 984 en 2025-2026. Le prix moyen est passé de 36,53 € à 31,39 €.",
+   "corps": "[pleine-page]\n## Recettes et dépenses\n[budget-camemberts]\n\nLes recettes et les dépenses des pulls, des soirées et du yearbook se compensent presque : la MDL vend au prix coûtant, pour couvrir les frais et non pour faire du bénéfice. Ce sont les adhésions qui financent tout le reste, à commencer par les ateliers de théâtre et de musique.\n\n## Le résultat de chaque poste, sur quatre ans\nPour chaque poste, le résultat est la différence entre ce qui est entré et ce qui est sorti. Un résultat négatif n'est pas une perte : c'est ce que la MDL a choisi de financer avec les adhésions.\n\n[budget-tableau]\n\nLes cases « données indisponibles » seront complétées par la trésorerie. Les comptes sont tenus tout au long de l'année et présentés chaque année aux adhérents, avec le [rapport annuel](/la-mdl/rapport-annuel).",
    "image": "",
    "ordre": 5,
    "publie": "oui"
@@ -131,20 +126,10 @@
    "slug": "rapport-annuel",
    "rubrique": "la-mdl",
    "titre": "Rapport annuel 2025-2026",
-   "chapo": "Chaque année, le bureau rédige un rapport sur les activités et la gestion financière de l'association, présenté aux adhérents. Celui de 2025-2026 retrace les 30 clubs, les 32 événements de l'année et le bilan comptable.",
-   "corps": "| Chiffre | |\n| --- | --- |\n| 30 | clubs |\n| 1 984 | pulls |\n| 400 | participants au LLG MUN |\n| 21 | candidats aux élections |\n| 187 | réponses à l'enquête de satisfaction de novembre |\n\n[Lire le rapport (PDF)](https://docs.google.com/document/d/1zSwCGCKF92h7kLkndrx4hm0KSri4l1AvcoksPHvdThI)\n\nRédaction : Lucas Jarraud, Lola Martin, Evans Letainturier et les présidents de clubs.",
+   "chapo": "Chaque année, le bureau rédige un rapport sur les activités et la gestion financière de l'association. Celui de 2025-2026 retrace les 30 clubs, les 32 événements de l'année et le bilan comptable.",
+   "corps": "## L'année en chiffres\n[rapport-chiffres]\n\n## Ce que les élèves nous ont dit\nLa MDL a interrogé les élèves deux fois dans l'année. En novembre, 187 élèves ont répondu à la première enquête de satisfaction : leur avis sur les événements est plutôt positif et ils saluent l'investissement des élus, mais beaucoup regrettent des annonces trop tardives ou peu claires. Les élèves de classes préparatoires se sentent plus éloignés de la MDL, et plusieurs trouvent injuste de devoir adhérer pour acheter un pull quand leurs horaires les empêchent de profiter du reste. Cette enquête a directement donné naissance au Bal de Noël.\n\nEn juin, la seconde enquête montre que près d'un élève sur deux ne participe pas aux clubs par manque de temps : 83 % des élèves de prépa, contre 37,5 % des lycéens.\n\n## Le bilan de l'année\n[rapport-bilan]\n\n## Le rapport complet\nLe rapport détaille chaque club, chaque événement et le bilan comptable poste par poste.\n\n[Lire le rapport complet →](https://docs.google.com/document/d/1zSwCGCKF92h7kLkndrx4hm0KSri4l1AvcoksPHvdThI)\n\nRédaction : Lucas Jarraud, Lola Martin, Evans Letainturier et les présidents de clubs. Les rapports des années suivantes s'ajouteront à cette page.",
    "image": "",
    "ordre": 6,
-   "publie": "oui"
-  },
-  {
-   "slug": "qui-fait-quoi",
-   "rubrique": "la-mdl",
-   "titre": "Qui fait quoi au lycée ?",
-   "chapo": "La MDL n'est pas la seule instance élève de Louis-le-Grand. Voici qui contacter selon votre question.",
-   "corps": "| Qui | Ce qu'il fait | Lien avec la MDL |\n| --- | --- | --- |\n| Maison des Lycéens (MDL) | Clubs, soirées, événements, pulls, yearbook, foyer, ateliers Musica et Théâtre | — |\n| Conseil de la vie lycéenne (CVL) | Représente les élèves auprès de la direction ; vie quotidienne, santé, bien-être | Réunions régulières pour se coordonner ; projets communs (Semaine de Noël, Spirit Week, pique-nique de rentrée, collectes) |\n| Association sportive (AS) | Sport et compétitions UNSS le mercredi | Indépendante de la MDL |\n| Fondation Louis-le-Grand | Bourses et aides aux élèves | Contact utile en cas de difficulté financière |\n| Cordées de la réussite | Accompagnement de collégiens vers le lycée | Accueil possible aux spectacles |\n| CDI et bibliothèque | Ressources, prêt, concours | Projets ponctuels |\n| Groupe Égalité filles-garçons | Actions de sensibilisation, animées par des professeures | Collectes communes |\n| Associations de parents (FCPE, PEEP) | Représentation des familles | Soutien ponctuel (don de la PEEP en 2025-2026) |\n| Direction et vie scolaire (CPE) | Autorisations, salles, sécurité, organisation des élections sur Pronote | Réunions régulières |",
-   "image": "",
-   "ordre": 7,
    "publie": "oui"
   },
   {
@@ -415,7 +400,7 @@
    "titre": "LLG MUN 2026 : près de 400 délégués à Louis-le-Grand",
    "chapo": "Pour sa troisième édition, du 8 au 10 mai, le LLG MUN a réuni près de 400 participants dans 13 comités.",
    "corps": "Pour sa troisième édition, du 8 au 10 mai 2026, le LLG MUN a réuni près de 400 participants répartis dans 13 comités, autour du thème « Faire face aux menaces globales tout en conciliant la stabilité mondiale avec le respect des droits fondamentaux ».\n\nMerci à Gabriel Tromparent et Lucas Jarraud, responsables de l'édition, et à tous les bénévoles. Rendez-vous pour la quatrième édition en 2027.",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1_TKu9CmC_wGRby9BDOItlTiKg87rfWd1/view",
    "categorie": "LLG MUN",
    "lie_a": "club:llg-mun",
    "auteur": "L'équipe de la MDL",
@@ -427,7 +412,7 @@
    "titre": "Premier Bal de Noël : complet bien avant le jour J",
    "chapo": "Le samedi 13 décembre, le club Vendôme a accueilli la toute première édition du Bal de Noël.",
    "corps": "Né à la demande des élèves dans l'enquête de satisfaction de novembre, le Bal de Noël a eu lieu le samedi 13 décembre 2025 au club Vendôme : quatre heures de musique, de 20 h à minuit. La billetterie, à 14 € pour les élèves de Louis-le-Grand et 17 € pour les invités, a affiché complet bien avant le jour J.\n\nFort de ce succès, la MDL a organisé un Bal de la Saint-Valentin en février.",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1tG10RNCr45dATtLQZP9qg5evHUUKI1qN/view",
    "categorie": "Soirées",
    "lie_a": "evenement:bal-de-noel",
    "auteur": "L'équipe de la MDL",
@@ -439,7 +424,7 @@
    "titre": "1 300 œufs cachés, tous trouvés en quelques minutes",
    "chapo": "Avant l'ouverture des grilles, les élus ont caché des centaines d'œufs en chocolat dans tout le lycée.",
    "corps": "Vendredi 3 avril 2026, avant l'ouverture des grilles, les élus de la MDL ont caché 1 300 œufs en chocolat dans tout le lycée. Personne n'était prévenu : la chasse a commencé dès la première sonnerie, et tous les œufs ont été trouvés en quelques minutes.",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1WapULE6s_adMtMBuuSBBEADTg-NwOV0t/view",
    "categorie": "Événements",
    "lie_a": "evenement:chasse-aux-oeufs",
    "auteur": "L'équipe de la MDL",
@@ -475,7 +460,7 @@
    "titre": "Élections : voici le conseil d'administration 2026-2027",
    "chapo": "21 candidats, dont trois préparatoriens : les adhérents ont élu les onze membres du nouveau conseil d'administration.",
    "corps": "Après l'assemblée générale du 15 janvier et deux semaines de campagne, les adhérents ont élu le conseil d'administration qui dirigera la MDL en 2026-2027. Marie Bonal en est la présidente et Evans Letainturier le vice-président.\n\nLes nouveaux élus suivent l'équipe en place jusqu'en juin avant de prendre leurs fonctions à la rentrée.\n\n[Découvrir l'équipe →](/la-mdl/equipe)",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1XeEYVvbJvqj7S_SqDbQkaJEMOvUDyrf5/view",
    "categorie": "Vie de la MDL",
    "lie_a": "",
    "auteur": "L'équipe de la MDL",
@@ -487,7 +472,7 @@
    "titre": "LudovaTech, triple championne de France de RoboCup Junior",
    "chapo": "Le club Robotique du lycée confirme sa place au sommet de la catégorie « soccer ».",
    "corps": "Sous le nom LudovaTech, l'équipe du club Robotique a remporté pour la troisième fois le titre de championne de France de RoboCup Junior, catégorie « soccer ». Prochaine étape : les compétitions européennes et internationales.",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1qb2hbk6rW71hgDUWBLs8wJApCutBN6kx/view",
    "categorie": "Clubs",
    "lie_a": "club:robotique",
    "auteur": "L'équipe de la MDL",
@@ -1313,7 +1298,7 @@
    "photos_drive": "",
    "affiche": "",
    "logo": "",
-   "image": "",
+   "image": "https://drive.google.com/file/d/16fgICDthuwXFfbziS4x040QvfN_fTKyp/view",
    "annees": "",
    "derniere_annee": "",
    "ordre": 1,
@@ -1340,7 +1325,7 @@
    "photos_drive": "",
    "affiche": "",
    "logo": "",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1lT3C-D6XE7wEJOQPSRyuajoZWnmzK39m/view",
    "annees": "",
    "derniere_annee": "",
    "ordre": 2,
@@ -1367,7 +1352,7 @@
    "photos_drive": "",
    "affiche": "",
    "logo": "",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1LoVYPcPwCok4u9DXYC26vDmTnHIg3hNC/view",
    "annees": "",
    "derniere_annee": "",
    "ordre": 3,
@@ -1934,7 +1919,7 @@
    "photos_drive": "",
    "affiche": "",
    "logo": "",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1ddfgMskOq6ITqMxPnSpVxnuyhTQGfAim/view",
    "annees": "",
    "derniere_annee": "",
    "ordre": 50,
@@ -2881,7 +2866,7 @@
    "annee": "2026-2027",
    "nom": "Marie Bonal",
    "role": "Présidente",
-   "photo": "",
+   "photo": "assets/photos/equipe/marie-bonal.jpg",
    "phrase": "",
    "ordre": 1
   },
@@ -2889,25 +2874,41 @@
    "annee": "2026-2027",
    "nom": "Evans Letainturier",
    "role": "Vice-président",
-   "photo": "",
+   "photo": "assets/photos/equipe/evans-letainturier.jpg",
    "phrase": "",
    "ordre": 2
   },
   {
    "annee": "2026-2027",
-   "nom": "Alexandre Carastamatis",
-   "role": "Administrateur·rice",
+   "nom": "Lily Obéry",
+   "role": "Trésorière",
    "photo": "",
    "phrase": "",
    "ordre": 3
   },
   {
    "annee": "2026-2027",
-   "nom": "Mayssane El Bakkali",
-   "role": "Administrateur·rice",
+   "nom": "Alexandre Carastamatis",
+   "role": "Vice-trésorier",
    "photo": "",
    "phrase": "",
    "ordre": 4
+  },
+  {
+   "annee": "2026-2027",
+   "nom": "Isaure Guedj",
+   "role": "Secrétaire générale",
+   "photo": "",
+   "phrase": "",
+   "ordre": 5
+  },
+  {
+   "annee": "2026-2027",
+   "nom": "Mayssane El Bakkali",
+   "role": "Vice-secrétaire générale",
+   "photo": "",
+   "phrase": "",
+   "ordre": 6
   },
   {
    "annee": "2026-2027",
@@ -2915,27 +2916,11 @@
    "role": "Administrateur·rice",
    "photo": "",
    "phrase": "",
-   "ordre": 5
-  },
-  {
-   "annee": "2026-2027",
-   "nom": "Isaure Guedj",
-   "role": "Administrateur·rice",
-   "photo": "",
-   "phrase": "",
-   "ordre": 6
-  },
-  {
-   "annee": "2026-2027",
-   "nom": "David Lopez-Tomas",
-   "role": "Administrateur·rice",
-   "photo": "",
-   "phrase": "",
    "ordre": 7
   },
   {
    "annee": "2026-2027",
-   "nom": "Lily Obéry",
+   "nom": "David Lopez-Tomas",
    "role": "Administrateur·rice",
    "photo": "",
    "phrase": "",
@@ -4795,52 +4780,156 @@
  ],
  "budget": [
   {
+   "annee": "2022-2023",
+   "poste": "Balance d'ouverture",
+   "recettes": "",
+   "depenses": "",
+   "solde": 55210.79,
+   "ordre": 0
+  },
+  {
+   "annee": "2022-2023",
+   "poste": "Livret A",
+   "recettes": "",
+   "depenses": "",
+   "solde": 0,
+   "ordre": 20
+  },
+  {
+   "annee": "2022-2023",
+   "poste": "Balance de clôture",
+   "recettes": "",
+   "depenses": "",
+   "solde": 10921.0,
+   "ordre": 30
+  },
+  {
+   "annee": "2023-2024",
+   "poste": "Balance d'ouverture",
+   "recettes": "",
+   "depenses": "",
+   "solde": 10921.0,
+   "ordre": 0
+  },
+  {
+   "annee": "2023-2024",
+   "poste": "Livret A",
+   "recettes": "",
+   "depenses": "",
+   "solde": 0,
+   "ordre": 20
+  },
+  {
+   "annee": "2023-2024",
+   "poste": "Balance de clôture",
+   "recettes": "",
+   "depenses": "",
+   "solde": 3982.24,
+   "ordre": 30
+  },
+  {
+   "annee": "2024-2025",
+   "poste": "Balance d'ouverture",
+   "recettes": "",
+   "depenses": "",
+   "solde": 3982.24,
+   "ordre": 0
+  },
+  {
+   "annee": "2024-2025",
+   "poste": "Livret A",
+   "recettes": "",
+   "depenses": "",
+   "solde": 2500.0,
+   "ordre": 20
+  },
+  {
+   "annee": "2024-2025",
+   "poste": "Balance de clôture",
+   "recettes": "",
+   "depenses": "",
+   "solde": 215.82,
+   "ordre": 30
+  },
+  {
+   "annee": "2025-2026",
+   "poste": "Balance d'ouverture",
+   "recettes": "",
+   "depenses": "",
+   "solde": 215.82,
+   "ordre": 0
+  },
+  {
+   "annee": "2025-2026",
+   "poste": "Livret A",
+   "recettes": "",
+   "depenses": "",
+   "solde": 0,
+   "ordre": 20
+  },
+  {
+   "annee": "2025-2026",
+   "poste": "Balance de clôture",
+   "recettes": "",
+   "depenses": "",
+   "solde": "",
+   "ordre": 30
+  },
+  {
    "annee": "2025-2026",
    "poste": "Adhésions",
-   "montant": 32407.0,
+   "recettes": 32622.0,
+   "depenses": 15.0,
+   "solde": 32607.0,
    "ordre": 1
   },
   {
    "annee": "2025-2026",
-   "poste": "Ateliers (Musica, Théâtre)",
-   "montant": -12754.21,
+   "poste": "Divers",
+   "recettes": 1619.0,
+   "depenses": 3015.26,
+   "solde": -1396.26,
    "ordre": 2
   },
   {
    "annee": "2025-2026",
    "poste": "Soirées",
-   "montant": -7764.48,
+   "recettes": 33092.0,
+   "depenses": 40856.48,
+   "solde": -7764.48,
    "ordre": 3
   },
   {
    "annee": "2025-2026",
-   "poste": "Clubs",
-   "montant": -3193.6,
+   "poste": "Événements",
+   "recettes": 17668.08,
+   "depenses": 19678.95,
+   "solde": -2010.87,
    "ordre": 4
   },
   {
    "annee": "2025-2026",
-   "poste": "Pulls et t-shirts",
-   "montant": -2426.0,
+   "poste": "Clubs",
+   "recettes": 7465.25,
+   "depenses": 10658.85,
+   "solde": -3193.6,
    "ordre": 5
   },
   {
    "annee": "2025-2026",
-   "poste": "Événements (dont yearbook)",
-   "montant": -2010.87,
+   "poste": "Ateliers",
+   "recettes": 0.0,
+   "depenses": 12754.21,
+   "solde": -12754.21,
    "ordre": 6
   },
   {
    "annee": "2025-2026",
-   "poste": "Divers (assurance, site, comptabilité)",
-   "montant": -1396.26,
+   "poste": "Pulls et t-shirts",
+   "recettes": 66828.5,
+   "depenses": 69254.5,
+   "solde": -2426.0,
    "ordre": 7
-  },
-  {
-   "annee": "2025-2026",
-   "poste": "Dons et partenaires (PEEP)",
-   "montant": 200.0,
-   "ordre": 8
   }
  ],
  "instagram": [
@@ -4860,5 +4949,49 @@
    "lie_a": "club:unicef"
   }
  ],
- "lettres": []
+ "lettres": [],
+ "tuiles": [
+  {
+   "titre": "Les soirées",
+   "texte": "Bals, Fête du lycée : les grandes soirées de l'année",
+   "lien": "/evenements#soirees",
+   "image": "https://drive.google.com/file/d/14TEyMmKv_V6KtapktOCCCFaNexJ7WzjR/view",
+   "ordre": 1
+  },
+  {
+   "titre": "Les clubs",
+   "texte": "30 clubs créés et animés par des élèves",
+   "lien": "/clubs",
+   "image": "https://drive.google.com/file/d/1ddfgMskOq6ITqMxPnSpVxnuyhTQGfAim/view",
+   "ordre": 2
+  },
+  {
+   "titre": "Les pulls",
+   "texte": "Un pull par classe, dessiné par la classe",
+   "lien": "/evenements/pulls",
+   "image": "https://drive.google.com/file/d/1K8M2xeKRG_6wlda67CSPI0j5igjhrkGt/view",
+   "ordre": 3
+  },
+  {
+   "titre": "Le yearbook",
+   "texte": "Plus de 200 pages de souvenirs chaque année",
+   "lien": "/evenements/yearbook",
+   "image": "https://drive.google.com/file/d/1SewHFY2IUQGpYhJ6W86aRuQIE6xF7_ol/view",
+   "ordre": 4
+  },
+  {
+   "titre": "Théâtre et Musica",
+   "texte": "Les ateliers avec intervenants, financés par la MDL",
+   "lien": "/clubs/theatre",
+   "image": "https://drive.google.com/file/d/1mBnw0Qfo4EZl4s_seDAZDNSZ9d5YLQqX/view",
+   "ordre": 5
+  },
+  {
+   "titre": "Le LLG MUN",
+   "texte": "La simulation de l'ONU organisée au lycée",
+   "lien": "/clubs/llg-mun",
+   "image": "https://drive.google.com/file/d/1LoVYPcPwCok4u9DXYC26vDmTnHIg3hNC/view",
+   "ordre": 6
+  }
+ ]
 }

@@ -100,7 +100,7 @@
       var w = l.trim().match(/^\[([a-z0-9-]+(?::[a-z0-9:-]+)?)\]$/);
       if (w) { html.push('<div data-widget="' + esc(w[1]) + '"></div>'); i++; continue; }
       var h = l.match(/^(#{1,4})\s+(.*)$/);
-      if (h) { var n = Math.min(4, h[1].length + 1); html.push("<h" + n + ">" + enLigne(h[2]) + "</h" + n + ">"); i++; continue; }
+      if (h) { var n = Math.min(4, Math.max(2, h[1].length)); html.push("<h" + n + ">" + enLigne(h[2]) + "</h" + n + ">"); i++; continue; }
       if (/^\|/.test(l.trim())) {
         var rangs = [];
         while (i < lignes.length && /^\|/.test(lignes[i].trim())) { rangs.push(lignes[i].trim()); i++; }
@@ -184,7 +184,7 @@
   /* ================================================================ Navigation */
   var MENU = [
     { cle: "la-mdl", nom: "La MDL", url: "/la-mdl", colonnes: [
-      { titre: "Nous connaître", liens: [["/la-mdl", "Qui sommes-nous", "Notre mission, nos principes, la vidéo"], ["/la-mdl/histoire", "Notre histoire", "De 2013 à aujourd'hui"], ["/la-mdl/equipe", "L'équipe", "Les onze élus de l'année"], ["/la-mdl/qui-fait-quoi", "Qui fait quoi au lycée", "MDL, CVL, AS : qui contacter"]] },
+      { titre: "Nous connaître", liens: [["/la-mdl", "Qui sommes-nous", "Notre mission, nos principes, la MDL et le CVL"], ["/la-mdl/histoire", "Notre histoire", "De 2013 à aujourd'hui"], ["/la-mdl/equipe", "L'équipe", "Les onze élus de l'année"]] },
       { titre: "Transparence", liens: [["/la-mdl/fonctionnement", "Fonctionnement et statuts", "Adhérents, AG, CA, bureau"], ["/la-mdl/budget", "Budget", "Où va ton adhésion"], ["/la-mdl/rapport-annuel", "Rapport annuel", "Le bilan de l'année"]] }],
       carte: { surtitre: "Adhérer", titre: "Adhère à la MDL pour 15 €", texte: "Participe aux événements, commande ton pull, rejoins les clubs.", url: "/adherer" } },
     { cle: "actualites", nom: "Actualités", url: "/actualites", colonnes: [
@@ -309,25 +309,87 @@
     return '<a class="mega__carte" href="' + lien(c.url) + '"><p class="surtitre">' + esc(c.surtitre) + "</p><strong>" + esc(c.titre) + "</strong><span>" + esc(c.texte) + "</span></a>";
   }
   function brancherEntete() {
-    var rubriques = document.querySelectorAll(".nav__rubrique");
-    var minuteur = null;
-    function fermerTout() { rubriques.forEach(function (r) { r.classList.remove("ouvert"); r.querySelector(".mega").classList.remove("ouvert"); r.querySelector("a").setAttribute("aria-expanded", "false"); }); }
+    /* Méga-menu : il s'ouvre au survol d'une rubrique et ne se ferme que lorsque la souris
+       quitte tout l'en-tête (panneau compris). Passer d'une rubrique à l'autre demande un court
+       arrêt sur le nom : traverser les noms en diagonale pour rejoindre le panneau ne change rien. */
+    var entete = document.querySelector(".entete");
+    var rubriques = Array.prototype.slice.call(document.querySelectorAll(".nav__rubrique"));
+    var ouverte = null, tOuvrir = null, tFermer = null;
+    function fermerTout() {
+      clearTimeout(tOuvrir);
+      rubriques.forEach(function (r) { r.classList.remove("ouvert"); r.querySelector(".mega").classList.remove("ouvert"); r.querySelector("a").setAttribute("aria-expanded", "false"); });
+      ouverte = null;
+      entete.classList.remove("menu-ouvert");
+    }
+    function ouvrir(r) {
+      clearTimeout(tFermer);
+      if (ouverte === r) return;
+      var deja = !!ouverte;
+      fermerTout();
+      r.classList.add("ouvert"); r.querySelector(".mega").classList.add("ouvert"); r.querySelector("a").setAttribute("aria-expanded", "true");
+      r.querySelector(".mega").classList.toggle("sans-animation", deja);
+      ouverte = r;
+      entete.classList.add("menu-ouvert");
+    }
     rubriques.forEach(function (r) {
-      var ouvrir = function () { clearTimeout(minuteur); fermerTout(); r.classList.add("ouvert"); r.querySelector(".mega").classList.add("ouvert"); r.querySelector("a").setAttribute("aria-expanded", "true"); };
-      r.addEventListener("mouseenter", function () { minuteur = setTimeout(ouvrir, 120); });
-      r.addEventListener("mouseleave", function () { clearTimeout(minuteur); minuteur = setTimeout(fermerTout, 150); });
-      r.addEventListener("focusin", ouvrir);
+      var lienR = r.querySelector("a"), mega = r.querySelector(".mega");
+      lienR.addEventListener("mouseenter", function () { clearTimeout(tOuvrir); clearTimeout(tFermer); tOuvrir = setTimeout(function () { ouvrir(r); }, ouverte ? 260 : 80); });
+      lienR.addEventListener("mouseleave", function () { clearTimeout(tOuvrir); });
+      mega.addEventListener("mouseenter", function () { clearTimeout(tOuvrir); clearTimeout(tFermer); });
+      r.addEventListener("focusin", function () { ouvrir(r); });
     });
+    entete.addEventListener("mouseleave", function () { clearTimeout(tOuvrir); tFermer = setTimeout(fermerTout, 380); });
+    entete.addEventListener("mouseenter", function () { clearTimeout(tFermer); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") { fermerTout(); fermerTiroir(); } });
-    document.addEventListener("click", function (e) { if (!e.target.closest(".nav")) fermerTout(); });
+    document.addEventListener("click", function (e) { if (!e.target.closest(".entete")) fermerTout(); });
     document.querySelector("[data-ouvrir-tiroir]").addEventListener("click", function () {
       document.getElementById("tiroir").classList.add("ouvert"); document.body.style.overflow = "hidden";
     });
     document.querySelector("[data-fermer-tiroir]").addEventListener("click", fermerTiroir);
     var fb = document.querySelector("[data-fermer-bandeau]");
     if (fb) fb.addEventListener("click", function () { stockage("mdl-bandeau-ferme", reglage("bandeau_texte")); document.getElementById("bandeau-alerte").remove(); });
+    window.addEventListener("scroll", function () { entete.classList.toggle("entete--defile", window.scrollY > 10); }, { passive: true });
     window.fermerMenus = fermerTout;
   }
+
+  /* ---------------------------------------------------------------- Animations discrètes */
+  var REDUIT = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var observateur = null;
+  function animer(racine) {
+    var cibles = racine.querySelectorAll(".section__tete, .grille > *, .dates > li, .chiffre, .principe, .bloc-texte > *, .camembert, .organigramme, .frise li, .portrait, .tuile, .carte-mdl-cvl, .etape, h2.titre-section");
+    if (REDUIT || !("IntersectionObserver" in window)) { compterChiffres(racine, true); return; }
+    if (observateur) observateur.disconnect();
+    observateur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("visible");
+        if (e.target.classList.contains("chiffre")) compterUn(e.target);
+        observateur.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    Array.prototype.forEach.call(cibles, function (c) {
+      var freres = c.parentNode ? Array.prototype.indexOf.call(c.parentNode.children, c) : 0;
+      c.classList.add("apparait");
+      c.style.setProperty("--retard", Math.min(freres, 8) * 70 + "ms");
+      observateur.observe(c);
+    });
+  }
+  function compterUn(el) {
+    var n = el.querySelector("strong"); if (!n || n.getAttribute("data-compte")) return;
+    var texte = n.textContent, m = texte.match(/(\d[\d\s\u202f]*)/);
+    if (!m || /^\d{4}$/.test(m[1].trim())) return;
+    var cible = Number(m[1].replace(/\D/g, "")), debut = null;
+    n.setAttribute("data-compte", "1");
+    var pas = function (t) {
+      if (!debut) debut = t;
+      var x = Math.min(1, (t - debut) / 1100), v = Math.round(cible * (1 - Math.pow(1 - x, 3)));
+      n.textContent = texte.replace(m[1], String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f") + (m[1].match(/\s$/) ? " " : ""));
+      if (x < 1) requestAnimationFrame(pas); else n.textContent = texte;
+    };
+    requestAnimationFrame(pas);
+  }
+  function compterChiffres() {}
+
   function fermerTiroir() { var t = document.getElementById("tiroir"); if (t) t.classList.remove("ouvert"); document.body.style.overflow = ""; }
   function marquerActif(chemin) {
     var premier = "/" + (chemin.split("/")[1] || "");
@@ -378,7 +440,7 @@
       (o.meta ? '<p class="carte__meta">' + esc(o.meta) + "</p>" : "") + "</div></a>";
   }
   function carteActu(a) {
-    return carte({ url: "/actualites/" + a.slug, titre: a.titre, image: a.image, teinte: teinteDe(a.titre), nom: a.categorie, etiquettes: '<span class="etiquette">' + esc(a.categorie || "Actualité") + "</span>", meta: dateCourte(a.date) });
+    return carte({ url: "/actualites/" + a.slug, titre: a.titre, image: a.image, teinte: teinteDe(a.titre), nom: a.categorie, etiquettes: '<span class="etiquette">' + esc(a.categorie || "Actualité") + "</span>", texte: a.chapo, meta: dateCourte(a.date) });
   }
   function urlDate(d) {
     var l = String(d.lie_a || "").split(",")[0].trim();
@@ -406,7 +468,7 @@
   function blocActus(cle, titre) {
     var actus = actusLiees(cle);
     if (!actus.length) return "";
-    return '<section class="section section--ciel"><div class="conteneur"><div class="section__tete"><h2>' + esc(titre || "Actualités") + '</h2></div><div class="grille">' + actus.slice(0, 6).map(carteActu).join("") + "</div></div></section>";
+    return '<section class="section section--ciel"><div class="conteneur"><div class="section__tete">' + titreSection(titre || "Actualités") + '</div><div class="grille">' + actus.slice(0, 6).map(carteActu).join("") + "</div></div></section>";
   }
   function blocFaq(filtre, titre) {
     var q = (DATA.faq || []).filter(filtre).sort(parOrdre);
@@ -426,9 +488,9 @@
     "adherer-bouton": function () {
       return '<div class="boutons" style="margin:0 0 1.6em"><a class="bouton" href="' + esc(reglage("adhesion_lien", "#")) + '" target="_blank" rel="noopener">Adhérer sur HelloAsso · ' + esc(reglage("adhesion_prix", "15 €")) + '</a><a class="bouton bouton--secondaire" href="' + lien("/mon-espace") + '">Déjà adhérent ? Mon espace</a></div>';
     },
-    frise: function () {
-      var f = [["2011", "Des surveillants d'internat et des élèves créent l'association Musica Louis-le-Grand"], ["Décembre 2013", "Naissance de la MDL, qui reprend les activités du foyer socio-éducatif et de Musica", 1], ["2014", "Premier numéro du Capharnaüm (novembre) et première grande soirée annuelle du lycée"], ["2019", "Première édition de LLG Got Talent"], ["Mai 2024", "Premier LLG MUN, plus de 200 participants"], ["2025-2026", "Record de 30 clubs actifs"], ["Mai 2026", "Troisième LLG MUN : près de 400 participants, 13 comités"], ["Mai 2026", "Premier Inter-lycée parisien de basketball, huit lycées réunis"]];
-      return '<ol class="frise">' + f.map(function (x) { return '<li class="' + (x[2] ? "fort" : "") + '"><strong>' + esc(x[0]) + "</strong>" + esc(x[1]) + "</li>"; }).join("") + "</ol>";
+    frise: function (compacte) {
+      var f = [["2010", "Une circulaire invite les lycées à créer des Maisons des lycéens, gérées par les élèves"], ["2011", "La loi permet aux lycéens de plus de 16 ans de diriger une association ; des élèves créent l'association Musica"], ["Décembre 2013", "Naissance de la MDL, qui reprend les fonds du foyer socio-éducatif et intègre Musica", 1], ["2014", "Premier numéro du Capharnaüm et première grande soirée annuelle du lycée"], ["2019", "Première édition de LLG Got Talent"], ["2023-2024", "La MDL fête ses dix ans avec ses anciens présidents"], ["Mai 2024", "Premier LLG MUN, plus de 200 participants"], ["2025-2026", "Record de 30 clubs actifs"], ["Mai 2026", "Premier Inter-lycée parisien de basketball, huit lycées réunis"]];
+      return '<ol class="frise' + (compacte ? " frise--compacte" : "") + '">' + f.map(function (x) { return '<li class="' + (x[2] ? "fort" : "") + '"><strong>' + esc(x[0]) + "</strong>" + esc(x[1]) + "</li>"; }).join("") + "</ol>";
     },
     "frise-longue": function () {
       var f = [["1563", "Fondation du collège de Clermont"], ["1684", "Il devient Louis-le-Grand, selon la légende du théâtre"], ["1762", "Expulsion des jésuites, fin du théâtre au collège"], ["1945", "Le théâtre renaît (Le Mariage de Figaro)"], ["2011", "La loi permet aux lycéens de créer une association"], ["2013", "Fondation de la MDL", 1, "/archives/annee-2013-2014"], ["2014", "1er Capharnaüm, 1re Fête du lycée", 0, "/archives/annee-2014-2015"], ["2019", "1er LLG Got Talent", 0, "/archives/annee-2018-2019"], ["2024", "1er LLG MUN, plus de 200 délégués", 0, "/archives/annee-2023-2024"], ["2026", "30 clubs, LLG MUN de près de 400 participants", 0, "/archives/annee-2025-2026"]];
@@ -444,22 +506,68 @@
         return '<div class="portrait"><div class="portrait__photo">' + visuel(initiales(m.nom), m.photo, teinteDe(m.nom)) + "</div><strong>" + esc(m.nom) + "</strong><span>" + esc(m.role) + "</span>" + (m.phrase ? '<p class="carte__texte">' + esc(m.phrase) + "</p>" : "") + "</div>";
       }).join("") + "</div>";
     },
-    "schema-fonctionnement": function () { return '<div class="schema-flux"><div>Adhérents</div><span>élisent →</span><div>Conseil d\'administration (11 élus)</div><span>élit →</span><div>Bureau</div></div><div class="schema-flux"><div>Assemblée générale</div><span>contrôle le bilan et oriente</span></div>'; },
-    budget: function () {
-      var lignes = (DATA.budget || []).slice().sort(parOrdre);
-      var annees = []; lignes.forEach(function (l) { if (annees.indexOf(l.annee) < 0) annees.push(l.annee); });
-      annees.sort().reverse();
-      return annees.map(function (a) {
-        var ls = lignes.filter(function (l) { return l.annee === a; });
-        var max = Math.max.apply(null, ls.map(function (l) { return Math.abs(Number(l.montant) || 0); })) || 1;
-        var total = ls.reduce(function (s, l) { return s + (Number(l.montant) || 0); }, 0);
-        return "<h2>" + esc(a) + '</h2><div class="barres">' + ls.map(function (l) {
-          var m = Number(l.montant) || 0;
-          return '<div class="barre"><span>' + esc(l.poste) + '</span><div class="barre__piste"><i class="' + (m > 0 ? "positif" : "") + '" style="width:' + Math.round(Math.abs(m) / max * 100) + '%"></i></div><span class="nombre">' + euros(m) + "</span></div>";
-        }).join("") + '</div><div class="tableau-defile"><table><thead><tr><th>Poste</th><th class="nombre">' + esc(a) + "</th></tr></thead><tbody>" +
-          ls.map(function (l) { return "<tr><td>" + esc(l.poste) + '</td><td class="nombre">' + euros(l.montant) + "</td></tr>"; }).join("") +
-          '<tr class="total"><td>Résultat de l\'année</td><td class="nombre">' + euros(total) + "</td></tr></tbody></table></div>";
-      }).join("");
+    principes: function () {
+      var p = [["eleves", "Par et pour les élèves", "Toutes les décisions, y compris financières, sont prises par des élèves élus."], ["porte", "Ouverte à tous", "Lycéens comme préparatoriens peuvent adhérer, voter et se présenter."], ["balance", "Neutre", "Indépendante de toute organisation politique, commerciale ou religieuse."], ["coeur", "Bénévole", "Aucun élu n'est rémunéré : chacun donne de son temps."]];
+      return '<div class="principes">' + p.map(function (x) { return '<div class="principe">' + ICO[x[0]] + "<strong>" + esc(x[1]) + "</strong><p>" + esc(x[2]) + "</p></div>"; }).join("") + "</div>";
+    },
+    "mdl-cvl": function () {
+      var l = function (dt, dd) { return "<div><dt>" + dt + "</dt><dd>" + dd + "</dd></div>"; };
+      return '<div class="mdl-cvl"><div class="carte-mdl-cvl carte-mdl-cvl--mdl"><h3>La MDL</h3><p class="sous">Maison des Lycéens</p><dl>' +
+        l("Ce que c'est", "Une association loi 1901, indépendante du lycée, dont le siège est au lycée") +
+        l("Qui la dirige", "Onze élèves élus par les adhérents, dont un président ou une présidente élève") +
+        l("Qui en fait partie", "Tous les élèves qui adhèrent, du lycée comme des classes préparatoires") +
+        l("Son rôle", "Organiser et financer : clubs, ateliers, soirées, événements, pulls, yearbook") +
+        l("Son argent", "Son propre budget, voté et géré par les élèves") + '</dl></div><div class="carte-mdl-cvl carte-mdl-cvl--cvl"><h3>Le CVL</h3><p class="sous">Conseil de la vie lycéenne</p><dl>' +
+        l("Ce que c'est", "Une instance officielle du lycée, prévue par le Code de l'éducation") +
+        l("Qui le dirige", "Le proviseur le préside ; un lycéen élu en est le vice-président et siège au conseil d'administration du lycée") +
+        l("Qui en fait partie", "Dix lycéens élus pour deux ans par tous les lycéens, avec des représentants des personnels et des parents") +
+        l("Son rôle", "Représenter les élèves et donner leur avis sur la vie au lycée : organisation, santé, bien-être…") +
+        l("Son argent", "Pas de budget géré par les élèves : il fait des propositions sur l'utilisation des fonds de vie lycéenne") + '</dl></div></div>' +
+        '<p class="ensemble"><strong>Ensemble.</strong> Depuis 2013, la MDL et le CVL se réunissent régulièrement pour se coordonner et mènent des projets communs : Semaine de Noël, Spirit Week, pique-nique de rentrée, collectes solidaires. En résumé : le CVL porte la voix des élèves auprès de la direction ; la MDL leur donne les moyens de faire.</p>';
+    },
+    organigramme: function () {
+      var bt = function (titre, texte, cl) { return '<div class="org-boite ' + (cl || "") + '"><strong>' + titre + "</strong><span>" + texte + "</span></div>"; };
+      var fl = function (t) { return '<div class="org-fleche">' + t + "</div>"; };
+      return '<div class="organigramme" role="img" aria-label="Organisation de la MDL : les adhérents élisent le conseil d\'administration, qui élit le bureau ; le bureau accompagne les clubs, les pôles et les événements.">' +
+        '<div class="org-ligne">' + bt("Les adhérents", "Tous les élèves, lycéens et préparatoriens, qui ont payé leur cotisation de " + esc(reglage("adhesion_prix", "15 €")) + ". Une voix chacun.", "org-boite--ciel") + "</div>" +
+        fl("se réunissent et votent") +
+        '<div class="org-ligne org-ligne--2">' + bt("L'assemblée générale · janvier", "Le bureau présente l'année et les comptes ; les adhérents posent leurs questions et votent les changements de statuts.") + bt("Les élections · février", "Les adhérents élisent onze élèves au conseil d'administration, pour un an.") + "</div>" +
+        fl("élisent") +
+        '<div class="org-ligne">' + bt("Le conseil d'administration · 11 élus", "Vote le budget, les projets et les dépenses ; se réunit au moins trois fois par an et décide à la majorité.", "org-boite--nuit") + "</div>" +
+        fl("élit en son sein") +
+        '<div class="org-ligne">' + bt("Le bureau", "Président·e, vice-président·e, secrétaire général·e, trésorier·e et leurs adjoints : il prépare et applique les décisions, gère le quotidien.", "org-boite--nuit") + "</div>" +
+        fl("accompagne et finance") +
+        '<div class="org-ligne org-ligne--3">' + bt("Les clubs", "Une trentaine, chacun mené par un ou deux responsables élèves.") + bt("Les pôles", "Théâtre et Musica, avec leurs intervenants rémunérés ; LLG MUN ; MEP.") + bt("Événements et services", "Soirées, journées à thème, pulls, yearbook, foyer.") + "</div>" +
+        '<div class="org-ligne org-ligne--2" style="margin-top:14px">' + bt("Le lycée", "Le proviseur autorise les activités ; les comptes de la MDL sont transmis chaque année au conseil d'administration du lycée.", "org-boite--trait") + bt("Le CVL", "Réunions régulières pour se coordonner et mener des projets communs.", "org-boite--trait") + "</div></div>";
+    },
+    fonctionnement: function () {
+      var c = [["eleves", "Les adhérents", "Tout élève qui paie sa cotisation devient membre, pour l'année scolaire. Il vote à l'assemblée générale et aux élections, et peut se présenter. L'adhésion n'est jamais obligatoire, mais certaines activités sont réservées aux adhérents."],
+        ["assemblee", "L'assemblée générale", "Elle réunit tous les membres au moins une fois par an, en janvier. Le bureau y présente le rapport d'activité et les comptes, et les adhérents débattent des orientations."],
+        ["table", "Le conseil d'administration", "Onze élèves au plus, élus pour un an. Il se réunit au moins trois fois par an et décide à la majorité : budget des clubs, organisation des événements, dépenses."],
+        ["mallette", "Le bureau", "Élu par le conseil parmi ses membres. Il prépare les réunions, applique les décisions et gère le quotidien : comptes, commandes, salles, communication."],
+        ["urne", "Les élections", "Candidatures en janvier, vote début février. Les nouveaux élus suivent l'équipe en place jusqu'en juin, puis prennent leurs fonctions à la rentrée : c'est la passation."],
+        ["etoile", "Les clubs", "Chaque club a un ou deux responsables, élèves adhérents, qui présentent leur projet et leur budget à la MDL au début de l'année."]];
+      return '<div class="cartes-fonctionnement">' + c.map(function (x) { return '<div class="carte-fonction principe">' + ICO[x[0]] + "<strong>" + esc(x[1]) + "</strong><p>" + esc(x[2]) + "</p></div>"; }).join("") + "</div>";
+    },
+    "annee-mdl": function () {
+      var e = [["Septembre", "Les élus de février prennent leurs fonctions ; rentrée, adhésions, présentation des clubs."], ["Octobre – novembre", "Commandes des pulls, photos de classe, enquête de satisfaction, premier conseil d'administration."], ["Décembre", "Bal de Noël et Semaine de Noël, avec le CVL."], ["Janvier", "Assemblée générale et dépôt des candidatures au conseil d'administration."], ["Février", "Élections : les adhérents votent pour onze candidats au plus."], ["Février – juin", "Les nouveaux élus suivent l'équipe en place pour apprendre le fonctionnement."], ["Juin", "Rapport annuel, bilan des comptes et passation."]];
+      return '<ol class="annee-mdl">' + e.map(function (x) { return '<li class="etape"><strong>' + esc(x[0]) + "</strong><span>" + esc(x[1]) + "</span></li>"; }).join("") + "</ol>";
+    },
+    statuts: function () {
+      var d = (DATA.documents || []).filter(function (x) { return /statuts/i.test(x.titre); })[0];
+      var bouton = d && d.lien ? '<a class="bouton" href="' + esc(lien(d.lien)) + '" target="_blank" rel="noopener" download>Télécharger les statuts (PDF)</a>' : '<span class="note">Le PDF des statuts sera bientôt disponible ici.</span>';
+      return '<div class="telechargement"><p><strong>Statuts de la Maison des Lycéens de Louis-le-Grand</strong><br><span class="note">Version en vigueur, approuvée par l\'assemblée générale du 24 mai 2022</span></p>' + bouton + "</div>";
+    },
+    "budget-camemberts": function () { return camemberts(); },
+    "budget-tableau": function () { return tableauBudget(); },
+    "rapport-chiffres": function () {
+      var c = [["30", "clubs actifs, un record"], ["32", "événements organisés dans l'année"], ["1 984", "pulls commandés"], ["43 / 45", "classes ont eu leur pull"], ["21", "candidats au CA, dont 3 préparatoriens"]];
+      return '<div class="chiffres-rapport">' + c.map(function (x) { return '<div class="chiffre"><strong>' + esc(x[0]) + "</strong><span>" + esc(x[1]) + "</span></div>"; }).join("") + "</div>";
+    },
+    "rapport-bilan": function () {
+      var ok = ["Un record de 30 clubs actifs", "Deux nouvelles soirées, le Bal de Noël et le Bal de la Saint-Valentin, complètes", "Une assemblée générale qui a rempli le petit parloir", "21 candidatures au CA, contre 11 l'année précédente", "Le premier Inter-lycée parisien de basketball : huit lycées réunis", "Un LLG MUN de près de 400 participants"];
+      var amel = ["Annoncer plus tôt et plus clairement les événements", "Mieux associer les élèves des classes préparatoires", "Repenser les t-shirts de promo : 56 vendus seulement", "Fiabiliser le vote, réorganisé trois fois sur Pronote", "Sécuriser les salles : le Bal de printemps a dû être annulé et remboursé"];
+      return '<div class="deux-colonnes"><div class="colonne-bilan"><h3>Nos réussites</h3><ul>' + ok.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div><div class="colonne-bilan colonne-bilan--rose"><h3>Ce que nous allons améliorer</h3><ul>' + amel.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div>";
     },
     lettres: function () {
       var l = (DATA.lettres || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
@@ -524,8 +632,69 @@
     return l.length > 150 ? l.slice(0, 147).replace(/\s+\S*$/, "") + "…" : l;
   }
   function initiales(nom) { return String(nom || "").split(/[\s-]+/).filter(Boolean).slice(0, 2).map(function (x) { return x[0]; }).join(""); }
+  /* ---------------------------------------------------------------- Budget */
+  var POSTES = ["Adhésions", "Divers", "Soirées", "Événements", "Clubs", "Ateliers", "Pulls et t-shirts"];
+  var COULEURS = ["#02205f", "#c9d5e8", "#e277b4", "#a9c4ea", "#4b6a9e", "#ffc9e9", "#6884b4", "#2d4f8f"];
+  function nombre(v) { if (v === "" || v === null || v === undefined) return null; var n = Number(String(v).replace(/\s/g, "").replace(",", ".")); return isNaN(n) ? null : n; }
+  function eurosSimple(n) { return Math.abs(n).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " €"; }
+  function anneesBudget() { var a = []; (DATA.budget || []).forEach(function (l) { if (a.indexOf(l.annee) < 0) a.push(l.annee); }); return a.sort(); }
+  function ligneBudget(annee, poste) { return (DATA.budget || []).filter(function (l) { return l.annee === annee && l.poste === poste; })[0]; }
+  function soldeDe(l) { if (!l) return null; var s0 = nombre(l.solde); if (s0 !== null) return s0; var r = nombre(l.recettes), d = nombre(l.depenses); return r !== null && d !== null ? r - d : null; }
+  function donut(parts, titre) {
+    var total = parts.reduce(function (s0, p) { return s0 + p[1]; }, 0); if (!total) return "";
+    var a0 = -Math.PI / 2, R = 60, r = 36, cx = 70, cy = 70, chemins = "";
+    parts.forEach(function (p, i) {
+      var a1 = a0 + p[1] / total * Math.PI * 2, g = a1 - a0 > Math.PI ? 1 : 0;
+      var pt = function (rr, a) { return (cx + rr * Math.cos(a)).toFixed(2) + " " + (cy + rr * Math.sin(a)).toFixed(2); };
+      if (p[1] / total > 0.9999) a1 = a0 + Math.PI * 2 - 0.0001;
+      chemins += '<path d="M' + pt(R, a0) + " A" + R + " " + R + " 0 " + g + " 1 " + pt(R, a1) + " L" + pt(r, a1) + " A" + r + " " + r + " 0 " + g + " 0 " + pt(r, a0) + 'Z" fill="' + p[2] + '"><title>' + esc(p[0]) + " : " + eurosSimple(p[1]) + " (" + Math.round(p[1] / total * 100) + " %)</title></path>";
+      a0 = a1;
+    });
+    return '<svg viewBox="0 0 140 140" role="img" aria-label="' + esc(titre) + '">' + chemins + "</svg>";
+  }
+  function camemberts() {
+    var annees = anneesBudget().filter(function (a) { return POSTES.some(function (p) { var l = ligneBudget(a, p); return l && nombre(l.recettes) !== null; }); });
+    var a = annees[annees.length - 1]; if (!a) return '<p class="note">Les recettes et dépenses détaillées seront publiées ici.</p>';
+    var bloc = function (cle, titre) {
+      var parts = POSTES.map(function (p, i) { var l = ligneBudget(a, p); return [p, l ? nombre(l[cle]) || 0 : 0, COULEURS[i]]; }).filter(function (x) { return x[1] > 0; }).sort(function (x, y) { return y[1] - x[1]; });
+      var total = parts.reduce(function (s0, x) { return s0 + x[1]; }, 0);
+      return '<div class="camembert"><h3>' + titre + " " + esc(a) + '</h3><p class="total">' + eurosSimple(total) + '</p><div class="camembert__corps">' + donut(parts, titre) + '<ul class="legende">' + parts.map(function (x) {
+        return '<li><i style="background:' + x[2] + '"></i><span>' + esc(x[0]) + '<br><small class="leger">' + eurosSimple(x[1]) + "</small></span><b>" + Math.round(x[1] / total * 100) + " %</b></li>";
+      }).join("") + "</ul></div></div>";
+    };
+    return '<div class="camemberts">' + bloc("recettes", "Recettes") + bloc("depenses", "Dépenses") + "</div>";
+  }
+  function tableauBudget() {
+    var annees = anneesBudget().slice(-4); if (!annees.length) return "";
+    var indispo = '<span class="indispo">Données indisponibles</span>';
+    var cell = function (v, signe) { return v === null ? '<td class="nombre">' + indispo + "</td>" : '<td class="nombre' + (signe && v > 0 ? " positif" : "") + '">' + (signe ? euros(v) : eurosSimple(v)) + "</td>"; };
+    var ligne = function (nom, fn, cl, signe) { return '<tr class="' + (cl || "") + '"><td>' + esc(nom) + "</td>" + annees.map(function (a) { return cell(fn(a), signe); }).join("") + "</tr>"; };
+    var corps = ligne("Balance d'ouverture", function (a) { return soldeDe(ligneBudget(a, "Balance d'ouverture")); }, "solde", false);
+    POSTES.forEach(function (p) { corps += ligne(p, function (a) { return soldeDe(ligneBudget(a, p)); }, "", true); });
+    corps += ligne("Livret A", function (a) { return soldeDe(ligneBudget(a, "Livret A")); }, "", true);
+    corps += ligne("Inconnu", function (a) { return soldeDe(ligneBudget(a, "Inconnu")); }, "", true);
+    corps += ligne("Résultat de l'année", function (a) { var t = 0; for (var i = 0; i < POSTES.length; i++) { var v = soldeDe(ligneBudget(a, POSTES[i])); if (v === null) return null; t += v; } return t; }, "total", true);
+    corps += ligne("Balance de clôture", function (a) { return soldeDe(ligneBudget(a, "Balance de clôture")); }, "solde", false);
+    return '<div class="tableau-defile"><table class="tableau-budget"><thead><tr><th>Poste</th>' + annees.map(function (a) { return '<th class="nombre">' + esc(a) + "</th>"; }).join("") + "</tr></thead><tbody>" + corps + "</tbody></table></div>";
+  }
+  var ICO = (function () {
+    var s0 = function (d) { return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+    return {
+      eleves: s0('<circle cx="11" cy="11" r="4"/><circle cx="22" cy="12" r="3.2"/><path d="M3.5 26c.9-4.6 3.9-7.4 7.5-7.4s6.6 2.8 7.5 7.4"/><path d="M17.5 19.6c1.2-.9 2.7-1.4 4.5-1.4 3 0 5.4 2.3 6.2 6"/>'),
+      porte: s0('<path d="M7 28V5h13v23"/><path d="M20 7l6 2v19H7"/><circle cx="16.5" cy="17" r="1"/>'),
+      balance: s0('<path d="M16 5v22M9 27h14M6 9h20"/><path d="M8 9l-4 8a4 4 0 0 0 8 0z"/><path d="M24 9l-4 8a4 4 0 0 0 8 0z"/>'),
+      coeur: s0('<path d="M16 27s-10-6.1-10-13.2A5.6 5.6 0 0 1 16 10a5.6 5.6 0 0 1 10 3.8C26 20.9 16 27 16 27z"/>'),
+      assemblee: s0('<path d="M4 26h24"/><path d="M8 26v-7h16v7"/><circle cx="10" cy="10" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="22" cy="10" r="2.5"/>'),
+      table: s0('<rect x="5" y="12" width="22" height="8" rx="2"/><circle cx="9" cy="7" r="2"/><circle cx="16" cy="6" r="2"/><circle cx="23" cy="7" r="2"/><path d="M9 20v6M23 20v6"/>'),
+      mallette: s0('<rect x="4" y="10" width="24" height="16" rx="2"/><path d="M12 10V7a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M4 17h24"/>'),
+      urne: s0('<path d="M6 16h20v11H6z"/><path d="M11 16V6h10v10"/><path d="M14 10h4"/>'),
+      etoile: s0('<path d="M16 4l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1L16 22.6l-7.2 3.8 1.4-8.1-5.9-5.7 8.1-1.2z"/>')
+    };
+  })();
+  function titreSection(t) { return '<h2 class="titre-section">' + esc(t) + "</h2>"; }
   function chiffresHtml() {
-    return '<div class="chiffres">' + (DATA.chiffres || []).slice().sort(parOrdre).map(function (c) {
+    var cs = (DATA.chiffres || []).slice().sort(parOrdre);
+    return '<div class="chiffres' + (cs.length === 4 ? " chiffres--4" : "") + '">' + cs.map(function (c) {
       return '<div class="chiffre"><strong>' + esc(c.valeur) + "</strong><span>" + esc(c.libelle) + "</span></div>";
     }).join("") + "</div>";
   }
@@ -653,33 +822,71 @@
   }
 
   /* ================================================================ Pages */
+  function slugTitre(t) { return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function urlPage(p) {
+    if (p.rubrique === "hors-menu") return "/" + p.slug;
+    if (p.slug === p.rubrique) return "/" + p.rubrique;
+    return "/" + p.rubrique + "/" + p.slug;
+  }
   function pageTexte(p, fil) {
-    var html = tete({ titre: p.titre, chapo: p.chapo, ariane: fil }) +
-      '<div class="conteneur" style="padding-bottom:64px">' + (p.image ? '<img src="' + esc(image(p.image)) + '" alt="" style="border-radius:6px;margin-bottom:32px">' : "") + '<div class="texte" style="max-width:' + (/\[(budget|equipe|annees|frise-longue|logos|bureaux)\]/.test(p.corps) ? "none" : "760px") + '">' + md(p.corps) + "</div></div>";
     titrePage(p.titre);
-    return html;
+    var corps = String(p.corps || "");
+    var avecFrise = /\[aside:frise\]/.test(corps);
+    corps = corps.replace(/^\[aside:frise\]\s*$/m, "");
+    var pleine = /\[pleine-page\]/.test(corps);
+    corps = corps.replace(/^\[pleine-page\]\s*$/m, "");
+    var titres = [];
+    var contenu = md(corps).replace(/<h2>([\s\S]*?)<\/h2>/g, function (m, t) {
+      var id = "s-" + slugTitre(t); titres.push([id, t.replace(/<[^>]+>/g, "")]);
+      return '<h2 id="' + id + '">' + t + "</h2>";
+    });
+    var aside = "";
+    if (avecFrise) aside += '<div class="encadre-frise"><p>Les grandes dates</p>' + WIDGETS.frise(true) + "</div>";
+    else if (titres.length > 2) aside += '<nav class="sommaire" aria-label="Sur cette page"><p>Sur cette page</p><ol>' + titres.map(function (t) { return '<li><a href="#' + t[0] + '">' + t[1] + "</a></li>"; }).join("") + "</ol></nav>";
+    var voisines = p.rubrique === "hors-menu" ? [] : pages(p.rubrique).map(function (x) { return [urlPage(x), x.slug === "la-mdl" ? "Qui sommes-nous" : x.titre.replace(/ \d{4}-\d{4}$/, "")]; });
+    if (p.rubrique === "aide") voisines = [["/aide", "Questions fréquentes"], ["/aide/contacts", "Nous contacter"]].concat(voisines);
+    var r = filRubrique(p.rubrique);
+    if (voisines.length > 1) aside += '<nav class="voisines" aria-label="' + esc(r ? r[1] : "") + '"><p>' + esc(r ? r[1] : "Dans cette rubrique") + "</p><ul>" + voisines.map(function (v) {
+      return '<li><a href="' + lien(v[0]) + '"' + (v[0] === urlPage(p) ? ' aria-current="page"' : "") + ">" + esc(v[1]) + "</a></li>";
+    }).join("") + "</ul></nav>";
+    if (pleine) aside = "";
+    var photo = p.image ? '<figure class="photo-page"><img src="' + esc(image(p.image, 1600)) + '" alt="" loading="lazy"></figure>' : "";
+    return tete({ titre: p.titre, chapo: p.chapo, ariane: fil }) +
+      '<div class="conteneur"><div class="page-grille' + (avecFrise ? " page-grille--large-aside" : "") + (aside ? "" : " page-grille--seule") + (pleine ? " page-grille--pleine" : "") + '"><div class="texte bloc-texte' + (avecFrise ? " histoire" : "") + '">' + photo + contenu + "</div>" +
+      (aside ? '<aside class="encadre-page">' + aside + "</aside>" : "") + "</div></div>";
   }
   function filRubrique(cle) { var r = MENU.filter(function (m) { return m.cle === cle; })[0]; return r ? [r.url, r.nom] : null; }
 
+  var TUILES_DEFAUT = [
+    { titre: "Les soirées", texte: "Bals, Fête du lycée : les grandes soirées de l'année", lien: "/evenements#soirees" },
+    { titre: "Les clubs", texte: "30 clubs créés et animés par des élèves", lien: "/clubs" },
+    { titre: "Les pulls", texte: "Un pull par classe, dessiné par la classe", lien: "/evenements/pulls" },
+    { titre: "Le yearbook", texte: "Plus de 200 pages de souvenirs chaque année", lien: "/evenements/yearbook" },
+    { titre: "Théâtre et Musica", texte: "Les ateliers avec intervenants, financés par la MDL", lien: "/clubs/theatre" },
+    { titre: "Le LLG MUN", texte: "La simulation de l'ONU organisée au lycée", lien: "/clubs/llg-mun" }
+  ];
   function pageAccueil() {
     titrePage("");
-    var photo = reglage("accueil_photo");
+    var photo = reglage("accueil_photo", "assets/photos/lycee-cour-honneur.jpg");
+    var photoMobile = reglage("accueil_photo_mobile", /lycee-cour-honneur\.jpg$/.test(photo) ? "assets/photos/lycee-cour-honneur-800.jpg" : "");
     var actus = publie(DATA.actualites).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 3);
     var dates = datesAVenir().slice(0, 3);
-    var tuiles = [["Les soirées", "Bals, Fête du lycée : les grandes soirées de l'année", "/evenements#soirees", ""], ["Les clubs", "30 clubs créés et animés par des élèves", "/clubs", "ardoise"], ["Les pulls", "Un pull par classe, dessiné par la classe", "/evenements/pulls", "nuit2"],
-      ["Le yearbook", "Plus de 200 pages de souvenirs chaque année", "/evenements/yearbook", "ardoise"], ["Théâtre et Musica", "Les ateliers avec intervenants, financés par la MDL", "/clubs/theatre", "nuit2"], ["Le LLG MUN", "La simulation de l'ONU organisée au lycée", "/clubs/llg-mun", ""]];
-    return '<section class="hero ' + (photo ? "" : "hero--sans-photo") + '"' + (photo ? ' style="background-image:url(\'' + esc(image(photo, 1800)) + '\')"' : "") + '><div class="conteneur">' +
-      '<div><p class="surtitre" style="color:#d6e7fb">Lycée Louis-le-Grand</p><h1>Maison des Lycéens</h1><p>Par les élèves, pour les élèves, depuis 2013.</p>' +
-      '<div class="boutons"><a class="bouton bouton--clair" href="' + lien("/adherer") + '">Adhérer pour ' + esc(reglage("adhesion_prix", "15 €")) + '</a><a class="bouton bouton--contour-clair" href="' + lien("/clubs") + '">Découvrir les clubs</a></div>' +
-      '<button class="hero__video" type="button" data-video>La MDL en 3 minutes</button></div>' +
-      '<div><img class="hero__logo" src="assets/img/logo-blanc.png" alt=""></div></div></section>' +
-      (actus.length ? '<section class="section"><div class="conteneur"><div class="section__tete"><h2><span class="crochets">Ça s\'est passé à la MDL</span></h2><a class="lien-fleche" href="' + lien("/actualites") + '">Toutes les actualités</a></div><div class="grille">' + actus.map(carteActu).join("") + "</div></div></section>" : "") +
-      (dates.length ? '<section class="section section--ciel"><div class="conteneur"><div class="section__tete"><h2>À venir</h2><a class="lien-fleche" href="' + lien("/actualites/agenda") + '">Tout l\'agenda</a></div><ul class="dates">' + dates.map(ligneDate).join("") + "</ul></div></section>" : "") +
-      '<section class="section section--nuit"><div class="conteneur"><h2 class="visuellement-cache">La MDL en chiffres</h2>' + chiffresHtml() + "</div></section>" +
-      '<section class="section"><div class="conteneur"><div class="section__tete"><h2>Ce que fait la MDL</h2></div><div class="grille">' + tuiles.map(function (t) {
-        return '<a class="tuile ' + (t[3] ? "tuile--" + t[3] : "") + '" href="' + lien(t[2]) + '"><div class="tuile__texte"><strong>' + esc(t[0]) + "</strong><span>" + esc(t[1]) + "</span></div></a>";
+    var tuiles = (DATA.tuiles && DATA.tuiles.length ? DATA.tuiles.slice().sort(parOrdre) : TUILES_DEFAUT);
+    var teintes = ["", "tuile--ardoise", "tuile--nuit2"];
+    return '<section class="hero">' +
+      '<img class="hero__photo" src="' + esc(image(photo, 1800)) + '"' + (photoMobile ? ' srcset="' + esc(image(photoMobile, 800)) + " 800w, " + esc(image(photo, 1800)) + ' 1600w" sizes="100vw"' : "") + ' alt="La cour d\'honneur du lycée Louis-le-Grand au coucher du soleil" fetchpriority="high">' +
+      '<div class="hero__voile"></div><div class="conteneur">' +
+      '<p class="surtitre">Lycée Louis-le-Grand</p><h1>Maison des Lycéens</h1><p class="hero__accroche">Par les élèves, pour les élèves, depuis 2013.</p>' +
+      '<button class="hero__video" type="button" data-video><span class="hero__lecture" aria-hidden="true"></span><span class="texte-video">La MDL en 3 minutes</span></button>' +
+      '</div><span class="hero__defiler" aria-hidden="true"></span></section>' +
+      (actus.length ? '<section class="section"><div class="conteneur"><div class="section__tete">' + titreSection("Ça s'est passé à la MDL") + '<a class="lien-fleche" href="' + lien("/actualites") + '">Toutes les actualités</a></div><div class="grille">' + actus.map(carteActu).join("") + "</div></div></section>" : "") +
+      (dates.length ? '<section class="section section--ciel"><div class="conteneur"><div class="section__tete">' + titreSection("À venir") + '<a class="lien-fleche" href="' + lien("/actualites/agenda") + '">Tout l\'agenda</a></div><ul class="dates">' + dates.map(ligneDate).join("") + "</ul></div></section>" : "") +
+      '<section class="section section--nuit"><div class="conteneur"><div class="section__tete">' + titreSection("La MDL en chiffres") + "</div>" + chiffresHtml() + "</div></section>" +
+      '<section class="section"><div class="conteneur"><div class="section__tete">' + titreSection("Ce que fait la MDL") + '</div><div class="tuiles">' + tuiles.map(function (t, i) {
+        return '<a class="tuile ' + (t.image ? "" : teintes[i % 3]) + '" href="' + lien(t.lien) + '">' + (t.image ? '<div class="tuile__fond" style="background-image:url(\'' + esc(image(t.image, 1000)) + '\')"></div>' : "") +
+          '<span class="tuile__fleche" aria-hidden="true">→</span><div class="tuile__texte"><strong>' + esc(t.titre) + "</strong><span>" + esc(t.texte) + "</span></div></a>";
       }).join("") + "</div></div></section>" +
-      '<section class="section section--ciel"><div class="conteneur adhesion"><div><h2>Adhère à la MDL pour ' + esc(reglage("adhesion_prix", "15 €")) + "</h2><p>L'adhésion fait vivre toute l'association. Elle te permet de participer aux événements et aux soirées, d'acheter ton pull de classe, de rejoindre les clubs et les ateliers Musica et Théâtre, et de voter pour élire le conseil d'administration. Une difficulté financière ? Écris-nous en toute discrétion, nous trouverons une solution.</p></div>" +
+      '<section class="section section--ciel"><div class="conteneur adhesion"><div>' + titreSection("Adhère à la MDL pour " + reglage("adhesion_prix", "15 €")) + "<p style=\"margin-top:18px\">L'adhésion fait vivre toute l'association. Elle te permet de participer aux événements et aux soirées, d'acheter ton pull de classe, de rejoindre les clubs et les ateliers Musica et Théâtre, et de voter pour élire le conseil d'administration. Une difficulté financière ? Écris-nous en toute discrétion, nous trouverons une solution.</p></div>" +
       '<div><div class="boutons"><a class="bouton" href="' + lien("/adherer") + '">J\'adhère</a><a class="bouton bouton--secondaire" href="' + lien("/aide") + '">Pourquoi adhérer ?</a></div></div></div></section>';
   }
 
@@ -847,7 +1054,7 @@
     return tete({ titre: "Les clubs", chapo: "Créés et animés par des élèves, financés par la MDL : il y a forcément un club pour toi. Et s'il n'existe pas, tu peux le créer en cinq minutes.", ariane: [["/clubs", "Clubs"]] }) +
       '<div class="conteneur"><h2 class="visuellement-cache">Les pôles</h2><div class="grille grille--4">' + poles.map(function (c) {
         return '<a class="pole" href="' + lien("/clubs/" + c.slug) + '"><div class="pole__visuel">' + visuel(c.nom, c.image, "ardoise") + '</div><div class="pole__corps"><strong>' + esc(c.nom) + "</strong><span>" + esc(c.accroche) + "</span></div></a>";
-      }).join("") + '</div></div><section class="section" data-liste-clubs><div class="conteneur"><div class="section__tete"><h2>Les clubs ' + esc(reglage("annee_scolaire")) + '</h2><a class="lien-fleche" href="' + lien("/clubs/emploi-du-temps") + '">Emploi du temps</a></div>' +
+      }).join("") + '</div></div><section class="section" data-liste-clubs><div class="conteneur"><div class="section__tete">' + titreSection("Les clubs " + reglage("annee_scolaire")) + '<a class="lien-fleche" href="' + lien("/clubs/emploi-du-temps") + '">Emploi du temps</a></div>' +
       '<input class="recherche" type="search" placeholder="Rechercher un club" aria-label="Rechercher un club"><div class="filtres" role="group" aria-label="Familles"><button class="filtre" type="button" aria-pressed="true" data-famille="">Tous</button>' + FAMILLES_CLUBS.map(function (f) { return '<button class="filtre" type="button" aria-pressed="false" data-famille="' + esc(f) + '">' + esc(f) + "</button>"; }).join("") +
       '</div><div class="grille" data-resultats></div></div></section>' +
       '<section class="section section--ciel"><div class="conteneur adhesion"><div><h2>Clubs en sommeil</h2><p>Ces clubs n\'ont pas de responsable cette année. Reprends-en un : le nom, l\'histoire et parfois le matériel t\'attendent.</p></div><div class="boutons"><a class="bouton" href="' + lien("/clubs/en-sommeil") + '">Voir les clubs en sommeil</a><a class="bouton bouton--secondaire" href="' + lien("/sengager/creer-un-club") + '">Créer un club</a></div></div></section>';
@@ -1124,7 +1331,9 @@
     var a = s[0] || "", b = s[1], c = s[2];
     switch (a) {
       case "": return pageAccueil();
-      case "la-mdl": return pageRubrique("la-mdl", b || "la-mdl");
+      case "la-mdl":
+        if (b === "qui-fait-quoi") { history.replaceState(null, "", lien("/la-mdl#s-la-mdl-et-le-cvl")); return pageRubrique("la-mdl", "la-mdl"); }
+        return pageRubrique("la-mdl", b || "la-mdl");
       case "actualites":
         if (!b) return pageActualites();
         if (b === "agenda") return pageAgenda();
@@ -1160,6 +1369,7 @@
     main.innerHTML = html || page404();
     remplirWidgets(main);
     brancherActualites(main); brancherAgenda(main); brancherClubs(main); brancherFaq(main); brancherEspace(main);
+    animer(main);
     var cp = main.querySelector("[data-copier]");
     if (cp) cp.addEventListener("click", function () { try { navigator.clipboard.writeText(location.href); cp.textContent = "Lien copié"; } catch (e) {} });
     var vid = main.querySelector("[data-video]");
