@@ -30,15 +30,11 @@
   },
   {
    "cle": "video_youtube",
-   "valeur": "W346rT5oPos"
+   "valeur": "https://www.youtube.com/watch?v=W346rT5oPos"
   },
   {
    "cle": "email_contact",
    "valeur": "mdl.llg.contact@gmail.com"
-  },
-  {
-   "cle": "instagram_mdl",
-   "valeur": ""
   },
   {
    "cle": "adresse",
@@ -136,8 +132,8 @@
    "slug": "lettre",
    "rubrique": "actualites",
    "titre": "La Lettre de la MDL",
-   "chapo": "Une fois par mois, l'essentiel de la vie de la MDL dans ta boîte mail : les prochains rendez-vous, les billetteries qui ouvrent, les nouveaux clubs, les résultats et les coulisses. Cinq minutes de lecture, pas plus.",
-   "corps": "[form:lettre]\n\n## Comment ça marche\nUne lettre le premier lundi de chaque mois, de septembre à juin, plus des éditions spéciales (ouverture d'une billetterie, résultats des élections). Trois listes : élèves, parents, anciens et partenaires. Un lien de désinscription en bas de chaque lettre, effectif immédiatement.\n\n## Les anciennes lettres\n[lettres]",
+   "chapo": "Une fois par trimestre, l'essentiel de la vie de la MDL dans ta boîte mail : les prochains rendez-vous, les billetteries qui ouvrent, les nouveaux clubs, les résultats et les coulisses. Cinq minutes de lecture, pas plus.",
+   "corps": "[aside:lettre]\n[form:lettre]\n\n## Comment ça marche\nUne lettre au début de chaque trimestre : à la rentrée de septembre, début janvier et début avril. Entre deux lettres, une édition spéciale peut arriver quand il le faut (ouverture d'une billetterie, résultats des élections), mais jamais plus.\n\nIl existe trois versions : une pour les élèves, une pour les parents, une pour les anciens et les partenaires. Choisis la tienne dans le formulaire. Chaque lettre se termine par un lien de désinscription, qui marche immédiatement.\n\n## Les anciennes lettres\n[lettres]",
    "image": "",
    "ordre": 1,
    "publie": "oui"
@@ -563,7 +559,7 @@
    "nom": "Fête du lycée",
    "accroche": "La grande soirée de fin d'année.",
    "description": "Depuis 2014, la Fête du lycée clôt l'année scolaire : une nuit dans une grande salle parisienne, qui réunit lycéens et préparatoriens après les concours et les examens. C'est la première tradition créée par la MDL, et la plus attendue.\n\n**Pour les parents.** Horaires de début et de fin, adresse et transports, sécurité assurée par la salle, vestiaire : tout est indiqué ici avant chaque soirée. [Toutes les informations pour les parents →](/aide/parents)",
-   "image": "",
+   "image": "https://drive.google.com/file/d/14TEyMmKv_V6KtapktOCCCFaNexJ7WzjR/view",
    "quand": "mai ou juin",
    "ou": "salle parisienne (change chaque année)",
    "prix": "à compléter",
@@ -580,7 +576,7 @@
    "nom": "Bal de Noël",
    "accroche": "La soirée d'avant les vacances.",
    "description": "Né en décembre 2025 à la demande des élèves dans l'enquête de satisfaction, le Bal de Noël est une soirée plus courte et moins chère que la Fête du lycée : quatre heures de musique dans un club parisien, le samedi qui précède la dernière semaine de cours.\n\n**Pour les parents.** Horaires de début et de fin, adresse et transports, sécurité assurée par la salle, vestiaire : tout est indiqué ici avant chaque soirée. [Toutes les informations pour les parents →](/aide/parents)",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1tG10RNCr45dATtLQZP9qg5evHUUKI1qN/view",
    "quand": "mi-décembre, de 20 h à minuit",
    "ou": "club parisien",
    "prix": "14 € (élèves de LLG), 17 € (invités) en 2025",
@@ -648,7 +644,7 @@
    "nom": "Halloween",
    "accroche": "La première journée à thème de l'année.",
    "description": "Juste avant les vacances de la Toussaint, les clubs Arts plastiques et Pratiques artistiques fabriquent des cadres géants dans lesquels les élèves se prennent en photo, déguisés ou non.",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1om0zBvdPsI8ku9NTWcTEUhahiUXUmtCF/view",
    "quand": "fin octobre",
    "ou": "au lycée",
    "prix": "gratuit",
@@ -682,7 +678,7 @@
    "nom": "Chasse aux œufs",
    "accroche": "Des centaines d'œufs en chocolat cachés dans tout le lycée.",
    "description": "Avant les vacances de printemps, les élus cachent des centaines d'œufs en chocolat dans tout le lycée, avant l'ouverture des grilles. Personne n'est prévenu : la chasse commence dès la première sonnerie.",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1WapULE6s_adMtMBuuSBBEADTg-NwOV0t/view",
    "quand": "avant les vacances de printemps",
    "ou": "tout le lycée",
    "prix": "gratuit",
@@ -712,7 +708,7 @@
   },
   {
    "slug": "llg-got-talent",
-   "famille": "got-talent",
+   "famille": "divers",
    "nom": "LLG Got Talent",
    "accroche": "Le spectacle des talents du lycée.",
    "description": "Chant, danse, musique, humour : LLG Got Talent met sur la scène de l'amphithéâtre Patrice-Chéreau les élèves qui ont quelque chose à montrer. Le spectacle se prépare en trois temps : des auditions filmées en novembre et décembre, des répétitions avec l'équipe son et lumière, puis la représentation, au printemps, devant toute la communauté du lycée.\n\n[form:got-talent]",
@@ -780,7 +776,7 @@
   },
   {
    "slug": "qpuc",
-   "famille": "qpuc",
+   "famille": "divers",
    "nom": "QPUC",
    "accroche": "Questions pour un champion, Henri-IV contre Louis-le-Grand.",
    "description": "En avril 2026, le Conseil de la vie lycéenne d'Henri-IV a invité la MDL à composer une équipe de quatre élèves pour affronter ses champions, sur le modèle du jeu télévisé. L'équipe est sélectionnée au lycée par un questionnaire de culture générale ; une trentaine de supporters l'accompagnent.",
@@ -792,7 +788,7 @@
    "billetterie": "",
    "contact": "mdl.llg.contact@gmail.com",
    "infos": "",
-   "ordre": 1,
+   "ordre": 2,
    "publie": "oui"
   },
   {
@@ -801,7 +797,7 @@
    "nom": "Pulls de classe",
    "accroche": "Un pull par classe, dessiné par la classe.",
    "description": "Chaque année, presque toutes les classes du lycée ont leur pull : la classe choisit son motif, la MDL s'occupe de la commande, de la fabrication et de la livraison. Les clubs, les spécialités et les internes peuvent aussi avoir le leur.\n\n## Comment ça marche\n1. Le délégué de classe récupère les idées de motif et organise le choix dans la classe.\n2. Il envoie le motif à la MDL en format vectorisé (le fabricant ne peut pas imprimer une simple photo).\n3. Chaque élève commande sa taille et paie en ligne.\n4. La MDL passe une commande groupée auprès du fabricant.\n5. Les pulls sont livrés au lycée et distribués par classe.\n\n**Règles.** Le motif ne doit pas être insultant ; l'usage du nom « lycée Louis-le-Grand » est soumis à l'accord du proviseur ; toute commande vaut engagement de paiement.\n\n**Chiffres.** 1 936 pulls en 2022-2023, 1 974 en 2023-2024, 2 100 en 2024-2025, 1 984 en 2025-2026 ; 43 classes sur 45 et 14 clubs ont fait un pull en 2025-2026.\n\n[Tous les pulls depuis 2013 →](/archives/pulls)",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1K8M2xeKRG_6wlda67CSPI0j5igjhrkGt/view",
    "quand": "commandes à l'automne, livraison en 7 à 10 semaines",
    "ou": "livré au lycée",
    "prix": "environ 31 € en moyenne (2025-2026)",
@@ -848,11 +844,11 @@
   },
   {
    "slug": "yearbook",
-   "famille": "yearbook",
+   "famille": "services",
    "nom": "Yearbook",
    "accroche": "Le livre de l'année.",
    "description": "Plus de 200 pages de photos et de souvenirs : le trombinoscope de toutes les classes, les clubs, les soirées, les journées à thème. Réalisé chaque année par la MDL, le yearbook se commande en prévente sur HelloAsso.\n\n**Participer.** Envoie tes photos sur le Drive de l'année, ou rejoins l'équipe de mise en page comme [bénévole](/sengager/benevoles).\n\n[Tous les yearbooks →](/archives/yearbooks)",
-   "image": "",
+   "image": "https://drive.google.com/file/d/1SewHFY2IUQGpYhJ6W86aRuQIE6xF7_ol/view",
    "quand": "prévente au printemps",
    "ou": "distribution en fin d'année ou à la rentrée",
    "prix": "à compléter",
@@ -860,7 +856,7 @@
    "billetterie": "",
    "contact": "mdl.llg.yearbook@gmail.com",
    "infos": "",
-   "ordre": 1,
+   "ordre": 4,
    "publie": "oui"
   },
   {
@@ -916,7 +912,7 @@
   },
   {
    "slug": "semaine-de-noel",
-   "famille": "autres",
+   "famille": "journees",
    "nom": "Semaine de Noël",
    "accroche": "La dernière semaine avant les vacances.",
    "description": "Organisée avec le CVL : concours de décoration de salles pour les prépas, collecte de boîtes de Noël solidaires déposées à la mairie du 5e, repas de Noël à la cantine, concert de Noël de Musica, journée des pulls moches, marché de Noël des clubs UNICEF et Grand Cœur Vert, projection de film dans l'amphithéâtre.",
@@ -928,12 +924,12 @@
    "billetterie": "",
    "contact": "mdl.llg.contact@gmail.com",
    "infos": "",
-   "ordre": 1,
+   "ordre": 5,
    "publie": "oui"
   },
   {
    "slug": "concert-d-orgue",
-   "famille": "autres",
+   "famille": "divers",
    "nom": "Concert d'orgue",
    "accroche": "L'orgue de la chapelle reprend vie.",
    "description": "Une fois par an, l'orgue de la chapelle du lycée reprend vie. Jean-François Guipont réunit des musiciens pour un concert ouvert à tous. L'orgue et le clavecin, récemment rénové, sont accessibles toute l'année aux élèves titulaires de la carte Musica.",
@@ -945,12 +941,12 @@
    "billetterie": "",
    "contact": "mdl.llg.contact@gmail.com",
    "infos": "",
-   "ordre": 2,
+   "ordre": 3,
    "publie": "oui"
   },
   {
    "slug": "saint-valentin",
-   "famille": "autres",
+   "famille": "journees",
    "nom": "Saint-Valentin",
    "accroche": "Des demi-cœurs à réunir.",
    "description": "Le jour de la Saint-Valentin, la MDL distribue des demi-cœurs numérotés : à chacun de retrouver la personne qui porte l'autre moitié. Le club UNICEF vend des roses au profit de l'UNICEF.",
@@ -959,57 +955,6 @@
    "ou": "au lycée",
    "prix": "",
    "public": "tous",
-   "billetterie": "",
-   "contact": "mdl.llg.contact@gmail.com",
-   "infos": "",
-   "ordre": 3,
-   "publie": "oui"
-  },
-  {
-   "slug": "rentree",
-   "famille": "autres",
-   "nom": "La rentrée",
-   "accroche": "Bienvenue à Louis-le-Grand.",
-   "description": "La MDL accueille les nouveaux élèves dès les premiers jours : pique-nique de pré-rentrée au jardin du Luxembourg avec le CVL, présentation de la MDL lors des réunions de rentrée, réunion des responsables de clubs, puis présentation des clubs mi-septembre, avec des QR codes pour rejoindre chaque groupe WhatsApp. Fin septembre, la MDL distribue aux anciens préparatoriens le yearbook de l'année précédente.",
-   "image": "",
-   "quand": "septembre",
-   "ou": "",
-   "prix": "",
-   "public": "tous",
-   "billetterie": "",
-   "contact": "mdl.llg.contact@gmail.com",
-   "infos": "",
-   "ordre": 4,
-   "publie": "oui"
-  },
-  {
-   "slug": "portes-ouvertes",
-   "famille": "autres",
-   "nom": "Journées portes ouvertes",
-   "accroche": "Accueillir les familles.",
-   "description": "Les élus de la MDL accueillent les familles lors des journées portes ouvertes des classes préparatoires (fin janvier) et du secondaire (mi-mars) : visites guidées, présentation de l'association, réponses aux questions. Les dates officielles sont sur le site du lycée.",
-   "image": "",
-   "quand": "fin janvier et mi-mars",
-   "ou": "au lycée",
-   "prix": "",
-   "public": "familles",
-   "billetterie": "",
-   "contact": "mdl.llg.contact@gmail.com",
-   "infos": "",
-   "ordre": 5,
-   "publie": "oui"
-  },
-  {
-   "slug": "remise-des-diplomes",
-   "famille": "autres",
-   "nom": "Remise des diplômes",
-   "accroche": "Les anciens terminales reviennent au lycée.",
-   "description": "En novembre, les anciens terminales reviennent au lycée pour recevoir leur diplôme. Les élus de la MDL y prennent la parole et distribuent le yearbook de leur dernière année.",
-   "image": "",
-   "quand": "novembre",
-   "ou": "au lycée",
-   "prix": "",
-   "public": "anciens terminales",
    "billetterie": "",
    "contact": "mdl.llg.contact@gmail.com",
    "infos": "",
@@ -4950,6 +4895,74 @@
   }
  ],
  "lettres": [],
+ "bas_de_page": [
+  {
+   "colonne": "Liens rapides",
+   "texte": "Adhérer",
+   "lien": "/adherer",
+   "ordre": 1
+  },
+  {
+   "colonne": "Liens rapides",
+   "texte": "Agenda",
+   "lien": "/actualites/agenda",
+   "ordre": 2
+  },
+  {
+   "colonne": "Liens rapides",
+   "texte": "Clubs",
+   "lien": "/clubs",
+   "ordre": 3
+  },
+  {
+   "colonne": "Liens rapides",
+   "texte": "Questions fréquentes",
+   "lien": "/aide",
+   "ordre": 4
+  },
+  {
+   "colonne": "Liens rapides",
+   "texte": "Espace presse",
+   "lien": "/presse",
+   "ordre": 5
+  },
+  {
+   "colonne": "Contacts",
+   "texte": "mdl.llg.contact@gmail.com",
+   "lien": "mdl.llg.contact@gmail.com",
+   "ordre": 6
+  },
+  {
+   "colonne": "Contacts",
+   "texte": "mdl.llg.pull@gmail.com",
+   "lien": "mdl.llg.pull@gmail.com",
+   "ordre": 7
+  },
+  {
+   "colonne": "Contacts",
+   "texte": "mdl.llg.yearbook@gmail.com",
+   "lien": "mdl.llg.yearbook@gmail.com",
+   "ordre": 8
+  },
+  {
+   "colonne": "Réseaux",
+   "texte": "Instagram de la MDL",
+   "lien": "",
+   "ordre": 9
+  },
+  {
+   "colonne": "Réseaux",
+   "texte": "YouTube",
+   "lien": "https://www.youtube.com/watch?v=W346rT5oPos",
+   "ordre": 10
+  },
+  {
+   "colonne": "Réseaux",
+   "texte": "La Lettre de la MDL",
+   "lien": "/actualites/lettre",
+   "ordre": 11
+  }
+ ],
  "tuiles": [
   {
    "titre": "Les soirées",

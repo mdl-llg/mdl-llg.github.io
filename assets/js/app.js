@@ -76,6 +76,11 @@
     for (var i = 0; i < (texte || "").length; i++) h = (h + texte.charCodeAt(i)) % 97;
     return t[h % t.length];
   }
+  /* Vidéo YouTube : accepte l'identifiant seul ou n'importe quel lien YouTube */
+  function idYoutube(v) {
+    var m = String(v || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+    return m ? m[1] : (String(v || "").trim() || "W346rT5oPos");
+  }
   function titrePage(t) { document.title = (t ? t + " · " : "") + "MDL Louis-le-Grand"; }
 
   /* ================================================================ Markdown simple */
@@ -139,6 +144,7 @@
   /* ================================================================ Données */
   function chargerContenu() {
     if (DEMO) return fetch(lien(CONFIG.DEMO_DATA || "data/demo.json")).then(function (r) { return r.json(); });
+    if (/[?&]frais/.test(location.search)) { stockage(CLE_CACHE, null); history.replaceState(null, "", location.pathname + location.hash); }
     var cache = stockage(CLE_CACHE);
     var frais = cache && Date.now() - cache.t < (CONFIG.CACHE_MINUTES || 10) * 60000;
     var reseau = fetch(CONFIG.API_URL + "?action=content").then(function (r) { return r.json(); }).then(function (d) {
@@ -188,11 +194,10 @@
       { titre: "Transparence", liens: [["/la-mdl/fonctionnement", "Fonctionnement et statuts", "Adhérents, AG, CA, bureau"], ["/la-mdl/budget", "Budget", "Où va ton adhésion"], ["/la-mdl/rapport-annuel", "Rapport annuel", "Le bilan de l'année"]] }],
       carte: { surtitre: "Adhérer", titre: "Adhère à la MDL pour 15 €", texte: "Participe aux événements, commande ton pull, rejoins les clubs.", url: "/adherer" } },
     { cle: "actualites", nom: "Actualités", url: "/actualites", colonnes: [
-      { liens: [["/actualites", "Toutes les actualités", "Comptes rendus, annonces, coulisses"], ["/actualites/agenda", "Agenda", "Toutes les dates à venir"], ["/actualites/lettre", "La Lettre de la MDL", "L'essentiel, une fois par mois"]] }], carte: "derniere-actu" },
+      { liens: [["/actualites", "Toutes les actualités", "Comptes rendus, annonces, coulisses"], ["/actualites/agenda", "Agenda", "Toutes les dates à venir"], ["/actualites/lettre", "La Lettre de la MDL", "L'essentiel, une fois par trimestre"]] }], carte: "derniere-actu" },
     { cle: "evenements", nom: "Événements et services", url: "/evenements", colonnes: "evenements", carte: "prochaine-date" },
     { cle: "clubs", nom: "Clubs", url: "/clubs", colonnes: [
-      { liens: [["/clubs", "Tous les clubs", "Les clubs de l'année"], ["/clubs/emploi-du-temps", "Emploi du temps", "Qui se réunit quand"], ["/clubs/en-sommeil", "Clubs en sommeil", "À reprendre facilement"], ["/sengager/creer-un-club", "Créer un club", "En cinq minutes"]] },
-      { titre: "Les pôles", liens: [["/clubs/theatre", "Théâtre", "L'atelier et les troupes"], ["/clubs/musica", "Musica", "Le chœur et l'orchestre"], ["/clubs/llg-mun", "LLG MUN", "La simulation des Nations unies"], ["/clubs/mep", "MEP", "La simulation parlementaire"]] }], carte: "actu-club" },
+      { liens: [["/clubs", "Tous les clubs", "Les clubs de l'année"], ["/clubs/emploi-du-temps", "Emploi du temps", "Qui se réunit quand"], ["/clubs/en-sommeil", "Clubs en sommeil", "À reprendre facilement"], ["/sengager/creer-un-club", "Créer un club", "En cinq minutes"]] }], carte: "actu-club" },
     { cle: "sengager", nom: "S'engager", url: "/sengager", colonnes: [
       { titre: "Lancer un projet", liens: [["/sengager/creer-un-club", "Créer un club", "La fiche de club en ligne"], ["/sengager/reprendre-un-club", "Reprendre un club", "Relancer un club en sommeil"], ["/sengager/monter-une-piece", "Monter une pièce", "Créer une troupe"], ["/sengager/financer-un-projet", "Financer un projet", "Demander un budget"]] },
       { titre: "Participer", liens: [["/sengager/elections", "Élections", "Se présenter au CA"], ["/sengager/assemblee-generale", "Assemblée générale", "Une fois par an, en janvier"], ["/sengager/benevoles", "Bénévoles", "Donner un coup de main"], ["/sengager/idees", "Boîte à idées", "Proposer une idée"]] }],
@@ -205,18 +210,18 @@
       { liens: [["/aide", "Questions fréquentes", "Adhésion, billets, pulls, clubs"], ["/aide/contacts", "Nous contacter", "Le bon interlocuteur selon le sujet"], ["/aide/parents", "Parents", "L'essentiel pour les familles"], ["/aide/documents", "Documents", "Statuts, rapports, fiches"], ["/aide/signaler", "Signaler un problème", "Matériel, photo, comportement"]] }],
       carte: { surtitre: "Parents", titre: "Vous êtes parent ?", texte: "Adhésion, soirées, droit à l'image : l'essentiel.", url: "/aide/parents" } }
   ];
+  /* Familles d'événements, dans l'ordre de la page. La 4e valeur indique si la famille figure dans le menu. */
   var FAMILLES = [
-    ["soirees", "Soirées", "Les grandes soirées de l'année, dans des salles parisiennes."],
-    ["journees", "Journées à thème", "Déguisements, décors, jeux : une journée de cours pas comme les autres."],
-    ["got-talent", "LLG Got Talent", "Le spectacle des talents du lycée."],
-    ["sports", "Sports inter-lycées", "Basket, football, volley : rencontres entre lycées et entre classes."],
-    ["qpuc", "QPUC", "Questions pour un champion contre Henri-IV."],
-    ["services", "Services", "Pulls, t-shirts et photos de classe."],
-    ["yearbook", "Yearbook", "Le livre de l'année."],
-    ["salles", "Salles", "Le foyer, la salle de la MDL et le plan du lycée."],
-    ["autres", "Autres", "Semaine de Noël, concert d'orgue, rentrée, portes ouvertes…"],
-    ["hier", "Événements d'hier", "Ils ont marqué l'histoire de la MDL."]
+    ["soirees", "Soirées", "Fête du lycée, bals : les grandes soirées de l'année.", 1],
+    ["journees", "Journées à thèmes", "Halloween, Mardi Gras, Spirit Week : des journées pas comme les autres.", 1],
+    ["sports", "Sports", "Basket, football, volley : contre les autres lycées et entre classes.", 1],
+    ["services", "Services", "Pulls, t-shirts, photos de classe et yearbook.", 1],
+    ["divers", "Divers", "LLG Got Talent, QPUC, concert d'orgue.", 0],
+    ["salles", "Salles", "Le foyer, la salle de la MDL et le plan du lycée.", 0],
+    ["hier", "Événements d'hier", "Ils ont marqué l'histoire de la MDL.", 1]
   ];
+  function evenementsDe(famille) { return (DATA.evenements || []).filter(function (e) { return e.famille === famille && oui(e.publie); }).sort(parOrdre); }
+  function urlFamille(f) { var evs = evenementsDe(f[0]); return f[0] === "hier" && evs.length === 1 ? "/evenements/" + evs[0].slug : "/evenements#" + f[0]; }
   var FAMILLES_CLUBS = ["Arts et création", "Scène et musique", "Sciences et techniques", "Débat et société", "Jeux", "Sport", "Médias", "Convivialité"];
 
   var ICONES = {
@@ -248,13 +253,13 @@
       '<header class="entete"><div class="conteneur entete__ligne">' +
       '<a class="entete__logo" href="' + lien("/") + '"><img src="assets/img/logo-bleu.png" alt="Maison des Lycéens, lycée Louis-le-Grand — accueil" width="70" height="44"></a>' +
       '<nav class="nav" aria-label="Menu principal"><ul>' + nav + "</ul></nav>" +
-      '<div class="entete__actions"><a class="entete__presse" href="' + lien("/presse") + '">Espace presse</a>' +
+      '<div class="entete__actions">' +
       '<a class="entete__perso" href="' + lien("/mon-espace") + '" aria-label="Mon espace">' + ICONES.perso + "<span>Mon espace</span></a>" +
       '<a class="bouton bouton--petit" href="' + lien("/adherer") + '">Adhérer</a>' +
       '<button class="bouton-menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false" data-ouvrir-tiroir><span></span><span></span><span></span></button></div>' +
       "</div></header>" +
       '<div class="tiroir" id="tiroir" role="dialog" aria-modal="true" aria-label="Menu"><div class="conteneur"><div class="tiroir__tete"><img src="assets/img/logo-bleu.png" alt="" style="height:40px"><button class="tiroir__fermer" type="button" aria-label="Fermer le menu" data-fermer-tiroir>×</button></div>' +
-      tiroir + '<div class="tiroir__bas"><a class="bouton" href="' + lien("/adherer") + '">Adhérer</a><a class="bouton bouton--secondaire" href="' + lien("/mon-espace") + '">Mon espace</a><a class="bouton bouton--secondaire" href="' + lien("/presse") + '">Espace presse</a></div></div></div>';
+      tiroir + '<div class="tiroir__bas"><a class="bouton" href="' + lien("/adherer") + '">Adhérer</a><a class="bouton bouton--secondaire" href="' + lien("/mon-espace") + '">Mon espace</a></div></div></div>';
     document.getElementById("bas").innerHTML = rendrePied() +
       '<nav class="barre-bas" aria-label="Raccourcis">' +
       '<a href="' + lien("/") + '" data-raccourci="/">' + ICONES.accueil + "Accueil</a>" +
@@ -264,26 +269,18 @@
     brancherEntete();
   }
   function toutesLesPages(r) {
-    if (r.colonnes === "evenements") {
-      var l = [["/evenements", "Tous les événements et services"]];
-      FAMILLES.forEach(function (f) {
-        var evs = (DATA.evenements || []).filter(function (e) { return e.famille === f[0] && oui(e.publie); });
-        if (evs.length === 1) l.push(["/evenements/" + evs[0].slug, f[1]]);
-        else if (evs.length) l.push(["/evenements#" + f[0], f[1]]);
-      });
-      return l;
-    }
+    if (r.colonnes === "evenements") return liensEvenements().map(function (x) { return [x[0], x[1]]; });
     var res = [];
     r.colonnes.forEach(function (c) { c.liens.forEach(function (x) { res.push([x[0], x[1]]); }); });
     return res;
   }
+  function liensEvenements() {
+    return [["/evenements", "Tous les événements", "Tout ce que la MDL organise dans l'année"]].concat(FAMILLES.filter(function (f) { return f[3] && evenementsDe(f[0]).length; }).map(function (f) { return [urlFamille(f), f[1], f[2]]; }));
+  }
   function colonnesMega(r) {
     if (r.colonnes === "evenements") {
-      return FAMILLES.map(function (f) {
-        var evs = (DATA.evenements || []).filter(function (e) { return e.famille === f[0] && oui(e.publie); });
-        if (!evs.length) return "";
-        var url = evs.length === 1 ? "/evenements/" + evs[0].slug : "/evenements#" + f[0];
-        return '<a class="mega__lien" href="' + lien(url) + '"><strong>' + esc(f[1]) + "</strong><span>" + esc(f[2]) + "</span></a>";
+      return liensEvenements().map(function (x) {
+        return '<a class="mega__lien" href="' + lien(x[0]) + '"><strong>' + esc(x[1]) + "</strong><span>" + esc(x[2]) + "</span></a>";
       }).join("");
     }
     return r.colonnes.map(function (c) {
@@ -402,20 +399,32 @@
       a.classList.toggle("actif", c === "/" ? chemin === "/" : chemin.indexOf(c) === 0);
     });
   }
+  /* Bas de page : il vient de l'onglet « Bas de page » du Google Sheet (une ligne = un lien).
+     Si l'onglet est vide, on affiche les liens par défaut ci-dessous. */
+  var PIED_DEFAUT = [
+    ["Liens rapides", "Adhérer", "/adherer"], ["Liens rapides", "Agenda", "/actualites/agenda"], ["Liens rapides", "Clubs", "/clubs"],
+    ["Liens rapides", "Questions fréquentes", "/aide"], ["Liens rapides", "Espace presse", "/presse"],
+    ["Contacts", "mdl.llg.contact@gmail.com", "mdl.llg.contact@gmail.com"], ["Contacts", "mdl.llg.pull@gmail.com", "mdl.llg.pull@gmail.com"], ["Contacts", "mdl.llg.yearbook@gmail.com", "mdl.llg.yearbook@gmail.com"],
+    ["Réseaux", "YouTube", "https://www.youtube.com/watch?v=W346rT5oPos"], ["Réseaux", "La Lettre de la MDL", "/actualites/lettre"]
+  ].map(function (x, i) { return { colonne: x[0], texte: x[1], lien: x[2], ordre: i + 1 }; });
+  function lienPied(l) {
+    l = String(l || "").trim();
+    if (/^[^\s@/]+@[^\s@/]+\.[a-z]{2,}$/i.test(l)) return "mailto:" + l;
+    if (/^www\./i.test(l)) return "https://" + l;
+    return l;
+  }
   function rendrePied() {
-    var contacts = (DATA.contacts || []).slice().sort(parOrdre);
-    var vus = {};
-    var cs = contacts.filter(function (c) { if (vus[c.email]) return false; vus[c.email] = 1; return true; });
-    var insta = (DATA.instagram || []);
-    var instaMdl = reglage("instagram_mdl");
+    var lignes = (DATA.bas_de_page && DATA.bas_de_page.length ? DATA.bas_de_page : PIED_DEFAUT).filter(function (x) { return x.texte && x.lien && (x.publie === undefined || x.publie === "" || oui(x.publie)); }).sort(parOrdre);
+    var colonnes = [];
+    lignes.forEach(function (x) { var c = String(x.colonne || "Liens").trim(); if (colonnes.indexOf(c) < 0) colonnes.push(c); });
     return '<footer class="pied"><div class="conteneur"><div class="pied__grille">' +
       '<div><img class="pied__logo" src="assets/img/logo-blanc.png" alt="Maison des Lycéens, lycée Louis-le-Grand"><address>' + esc(reglage("adresse", "Lycée Louis-le-Grand, 123 rue Saint-Jacques, 75005 Paris")) + '<br><a href="' + lien("/evenements/plan?lieu=mdl") + '">Trouver le foyer et la MDL →</a></address></div>' +
-      '<div><h2>Liens rapides</h2><ul><li><a href="' + lien("/adherer") + '">Adhérer</a></li><li><a href="' + lien("/actualites/agenda") + '">Agenda</a></li><li><a href="' + lien("/clubs") + '">Clubs</a></li><li><a href="' + lien("/aide") + '">Questions fréquentes</a></li><li><a href="' + lien("/presse") + '">Espace presse</a></li></ul></div>' +
-      "<div><h2>Contacts</h2><ul>" + cs.map(function (c) { return '<li><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + "</a></li>"; }).join("") + "</ul></div>" +
-      "<div><h2>Réseaux</h2><ul>" + (instaMdl ? '<li><a href="https://www.instagram.com/' + esc(instaMdl) + '" target="_blank" rel="noopener">Instagram de la MDL</a></li>' : "") +
-      '<li><a href="https://www.youtube.com/watch?v=' + esc(reglage("video_youtube", "W346rT5oPos")) + '" target="_blank" rel="noopener">YouTube</a></li>' +
-      insta.map(function (i) { return '<li><a href="https://www.instagram.com/' + esc(i.compte) + '" target="_blank" rel="noopener">Instagram ' + esc(i.nom) + "</a></li>"; }).join("") +
-      '<li><a href="' + lien("/actualites/lettre") + '">La Lettre de la MDL</a></li></ul></div>' +
+      colonnes.slice(0, 3).map(function (c) {
+        return "<div><h2>" + esc(c) + "</h2><ul>" + lignes.filter(function (x) { return String(x.colonne || "Liens").trim() === c; }).map(function (x) {
+          var u = lienPied(x.lien);
+          return '<li><a href="' + esc(lien(u)) + '"' + (estExterne(u) ? ' target="_blank" rel="noopener"' : "") + ">" + esc(x.texte) + "</a></li>";
+        }).join("") + "</ul></div>";
+      }).join("") +
       '</div><div class="pied__bas"><a href="' + lien("/mentions-legales") + '">Mentions légales</a><a href="' + lien("/confidentialite") + '">Confidentialité</a><a href="' + lien("/accessibilite") + '">Accessibilité</a><a href="' + lien("/la-mdl/fonctionnement") + '">Statuts</a><a href="' + lien("/plan-du-site") + '">Plan du site</a><span>Site géré par les élèves de la MDL</span></div></div></footer>';
   }
 
@@ -480,7 +489,7 @@
   /* ================================================================ Widgets dans les textes */
   var WIDGETS = {
     video: function () {
-      var id = reglage("video_youtube", "W346rT5oPos");
+      var id = idYoutube(reglage("video_youtube"));
       return '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(id) + '?cc_load_policy=1&hl=fr" title="La MDL en 3 minutes" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
     },
     chiffres: function () { return '<div class="section--nuit" style="padding:32px 20px;border-radius:6px;margin:0 0 1.6em">' + chiffresHtml() + "</div>"; },
@@ -831,8 +840,9 @@
   function pageTexte(p, fil) {
     titrePage(p.titre);
     var corps = String(p.corps || "");
-    var avecFrise = /\[aside:frise\]/.test(corps);
-    corps = corps.replace(/^\[aside:frise\]\s*$/m, "");
+    var marque = (corps.match(/^\[aside:([a-z-]+)\]\s*$/m) || [])[1];
+    var avecFrise = marque === "frise";
+    corps = corps.replace(/^\[aside:[a-z-]+\]\s*$/m, "");
     var pleine = /\[pleine-page\]/.test(corps);
     corps = corps.replace(/^\[pleine-page\]\s*$/m, "");
     var titres = [];
@@ -842,9 +852,11 @@
     });
     var aside = "";
     if (avecFrise) aside += '<div class="encadre-frise"><p>Les grandes dates</p>' + WIDGETS.frise(true) + "</div>";
+    else if (marque === "lettre") aside += apercuLettre();
     else if (titres.length > 2) aside += '<nav class="sommaire" aria-label="Sur cette page"><p>Sur cette page</p><ol>' + titres.map(function (t) { return '<li><a href="#' + t[0] + '">' + t[1] + "</a></li>"; }).join("") + "</ol></nav>";
     var voisines = p.rubrique === "hors-menu" ? [] : pages(p.rubrique).map(function (x) { return [urlPage(x), x.slug === "la-mdl" ? "Qui sommes-nous" : x.titre.replace(/ \d{4}-\d{4}$/, "")]; });
     if (p.rubrique === "aide") voisines = [["/aide", "Questions fréquentes"], ["/aide/contacts", "Nous contacter"]].concat(voisines);
+    if (p.rubrique === "actualites") voisines = [["/actualites", "Toutes les actualités"], ["/actualites/agenda", "Agenda"]].concat(voisines);
     var r = filRubrique(p.rubrique);
     if (voisines.length > 1) aside += '<nav class="voisines" aria-label="' + esc(r ? r[1] : "") + '"><p>' + esc(r ? r[1] : "Dans cette rubrique") + "</p><ul>" + voisines.map(function (v) {
       return '<li><a href="' + lien(v[0]) + '"' + (v[0] === urlPage(p) ? ' aria-current="page"' : "") + ">" + esc(v[1]) + "</a></li>";
@@ -854,6 +866,18 @@
     return tete({ titre: p.titre, chapo: p.chapo, ariane: fil }) +
       '<div class="conteneur"><div class="page-grille' + (avecFrise ? " page-grille--large-aside" : "") + (aside ? "" : " page-grille--seule") + (pleine ? " page-grille--pleine" : "") + '"><div class="texte bloc-texte' + (avecFrise ? " histoire" : "") + '">' + photo + contenu + "</div>" +
       (aside ? '<aside class="encadre-page">' + aside + "</aside>" : "") + "</div></div>";
+  }
+  /* Aperçu de la prochaine Lettre, construit automatiquement avec l'agenda et les dernières actualités */
+  function apercuLettre() {
+    var m = aujourdhui().getMonth(), an = aujourdhui().getFullYear();
+    var prochaine = m >= 8 ? "début janvier " + (an + 1) : m <= 2 ? "début avril " + an : "à la rentrée de septembre " + an;
+    var dates = datesAVenir().slice(0, 3);
+    var actus = publie(DATA.actualites).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 2);
+    return '<div class="apercu-lettre"><div class="apercu-lettre__tete"><img src="assets/img/logo-blanc.png" alt=""><div><strong>La Lettre de la MDL</strong><span>Aperçu de la prochaine lettre</span></div></div><div class="apercu-lettre__corps">' +
+      (dates.length ? '<p class="surtitre">Au programme</p><ul>' + dates.map(function (d) { var dt = enDate(d.date_debut); return '<li><a href="' + lien(urlDate(d)) + '"><span class="apercu-lettre__date">' + dt.getDate() + " " + MOIS_COURT[dt.getMonth()] + "</span>" + esc(d.titre) + "</a></li>"; }).join("") + "</ul>" : "") +
+      (actus.length ? '<p class="surtitre">Ça s\'est passé</p><ul>' + actus.map(function (a) { return '<li><a href="' + lien("/actualites/" + a.slug) + '">' + esc(a.titre) + "</a></li>"; }).join("") + "</ul>" : "") +
+      '<p class="apercu-lettre__pied">Prochaine lettre : ' + prochaine + "</p></div></div>" +
+      '<ul class="pastilles"><li><strong>3</strong> lettres par an</li><li><strong>5 min</strong> de lecture</li><li><strong>1 clic</strong> pour se désinscrire</li></ul>';
   }
   function filRubrique(cle) { var r = MENU.filter(function (m) { return m.cle === cle; })[0]; return r ? [r.url, r.nom] : null; }
 
@@ -972,11 +996,13 @@
 
   function pageEvenements() {
     titrePage("Événements et services");
-    return tete({ titre: "Événements et services", chapo: "Des soirées aux pulls de classe, du yearbook aux tournois contre Henri-IV : voici tout ce que la MDL organise pour les élèves de Louis-le-Grand, chaque année.", ariane: [["/evenements", "Événements et services"]] }) +
+    var familles = FAMILLES.filter(function (f) { return evenementsDe(f[0]).length; });
+    return tete({ titre: "Événements et services", chapo: "Des soirées aux pulls de classe, du yearbook aux tournois contre Henri-IV : voici tout ce que la MDL organise pour les élèves de Louis-le-Grand, chaque année.", ariane: [["/evenements", "Événements et services"]],
+      apres: '<nav class="raccourcis-familles" aria-label="Aller à">' + familles.map(function (f) { return '<a href="' + lien("/evenements#" + f[0]) + '">' + esc(f[1]) + "</a>"; }).join("") + "</nav>" }) +
       FAMILLES.map(function (f, i) {
-        var evs = (DATA.evenements || []).filter(function (e) { return e.famille === f[0] && oui(e.publie); }).sort(parOrdre);
+        var evs = evenementsDe(f[0]);
         if (!evs.length) return "";
-        return '<section class="section ' + (i % 2 ? "" : "section--ciel") + '" id="' + f[0] + '" style="padding:44px 0"><div class="conteneur"><div class="section__tete"><div><h2>' + esc(f[1]) + "</h2><p style=\"margin:6px 0 0\">" + esc(f[2]) + '</p></div></div><div class="grille">' +
+        return '<section class="section section--famille ' + (i % 2 ? "" : "section--ciel") + '" id="' + f[0] + '" style="padding:44px 0"><div class="conteneur"><div class="section__tete"><div><h2>' + esc(f[1]) + "</h2><p style=\"margin:6px 0 0\">" + esc(f[2]) + '</p></div></div><div class="grille">' +
           evs.map(function (e) { return carte({ url: "/evenements/" + e.slug, titre: e.nom, texte: e.accroche, image: e.image, teinte: teinteDe(e.nom), meta: e.quand }); }).join("") + "</div></div></section>";
       }).join("");
   }

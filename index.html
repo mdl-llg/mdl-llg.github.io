@@ -13,22 +13,23 @@
     var routes = /^(la-mdl|actualites|evenements|clubs|sengager|archives|aide|mon-espace|plan-du-site|adherer|presse|mentions-legales|confidentialite|accessibilite|index\.html)$/;
     if (/\.github\.io$/.test(location.hostname)) { var s = location.pathname.split("/")[1]; if (s && !routes.test(s)) b = "/" + s + "/"; }
     window.MDL_BASE = b;
-    document.write('<base href="' + b + '">');
+    /* Les fichiers sont écrits ici, après la base, pour que le navigateur ne les cherche pas à une mauvaise adresse */
+    document.write('<base href="' + b + '">' +
+      '<link rel="icon" type="image/png" href="' + b + 'assets/img/favicon.png">' +
+      '<link rel="preload" href="' + b + 'assets/fonts/LLGType-Regular.woff" as="font" type="font/woff" crossorigin>' +
+      '<link rel="preload" href="' + b + 'assets/fonts/LLGType-Black.woff" as="font" type="font/woff" crossorigin>' +
+      '<link rel="stylesheet" href="' + b + 'assets/css/style.css">');
   })();
 </script>
-<link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="preload" href="assets/fonts/LLGType-Regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="assets/fonts/LLGType-Black.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css">
 <meta property="og:title" content="Maison des Lycéens · Louis-le-Grand">
 <meta property="og:description" content="Par les élèves, pour les élèves, depuis 2013.">
-<meta property="og:image" content="assets/img/logo-signature.jpg">
+<meta property="og:image" content="https://mdl-llg.github.io/assets/img/logo-signature.jpg">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <div id="haut"></div>
 <main id="contenu" tabindex="-1">
-  <div class="chargement"><img src="assets/img/logo-bleu.png" alt="Chargement"></div>
+  <div class="chargement" role="status" aria-label="Chargement"><span></span></div>
 </main>
 <div id="bas"></div>
 <noscript>
@@ -37,7 +38,8 @@
     <p>Ce site a besoin de JavaScript. Pour adhérer ou nous contacter : mdl.llg.contact@gmail.com · 123 rue Saint-Jacques, 75005 Paris.</p>
   </div>
 </noscript>
-<script src="config.js"></script>
-<script src="assets/js/app.js"></script>
+<script>
+  ["config.js", "assets/js/app.js"].forEach(function (f) { var s = document.createElement("script"); s.src = window.MDL_BASE + f; s.async = false; document.body.appendChild(s); });
+</script>
 </body>
 </html>
