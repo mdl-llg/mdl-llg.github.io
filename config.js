@@ -6,7 +6,7 @@
  *           (data/demo.json) et l'espace perso fonctionne en mode démonstration.
  */
 window.MDL_CONFIG = {
-  API_URL: "",
+  API_URL: "https://script.google.com/macros/s/AKfycbz63-0PKcJNGRJfxSRIWYoovJGXtqlhSxIyclOsVrdqIWjuiB3p8ACzNZDc91VTuV4h/exec",
   DEMO_DATA: "data/demo.json",
   // Durée pendant laquelle le contenu reste en mémoire dans le navigateur avant d'être redemandé (minutes)
   CACHE_MINUTES: 10,
