@@ -25,6 +25,42 @@
    "valeur": "2026-12-12"
   },
   {
+   "cle": "bandeau_mode",
+   "valeur": "Fixe"
+  },
+  {
+   "cle": "accueil_photo_credit",
+   "valeur": "Photo : Antoine Dupierre"
+  },
+  {
+   "cle": "accueil_surtitre",
+   "valeur": "Lycée Louis-le-Grand"
+  },
+  {
+   "cle": "accueil_titre",
+   "valeur": "Maison des Lycéens"
+  },
+  {
+   "cle": "accueil_accroche",
+   "valeur": "Par les élèves, pour les élèves, depuis 2013."
+  },
+  {
+   "cle": "accueil_video_texte",
+   "valeur": "La MDL en 3 minutes"
+  },
+  {
+   "cle": "erreur_titre",
+   "valeur": "Page introuvable"
+  },
+  {
+   "cle": "erreur_texte",
+   "valeur": "Le dragon n'a pas pu se poser ici : cette page n'existe pas (ou plus)."
+  },
+  {
+   "cle": "chargement_texte",
+   "valeur": "Attention à l'atterrissage : le dragon se pose…"
+  },
+  {
    "cle": "accueil_photo",
    "valeur": ""
   },
@@ -39,10 +75,6 @@
   {
    "cle": "adresse",
    "valeur": "Lycée Louis-le-Grand, 123 rue Saint-Jacques, 75005 Paris"
-  },
-  {
-   "cle": "got_talent_inscriptions",
-   "valeur": "non"
   }
  ],
  "chiffres": [
@@ -129,11 +161,11 @@
    "publie": "oui"
   },
   {
-   "slug": "lettre",
+   "slug": "newsletter",
    "rubrique": "actualites",
-   "titre": "La Lettre de la MDL",
+   "titre": "La newsletter de la MDL",
    "chapo": "Une fois par trimestre, l'essentiel de la vie de la MDL dans ta boîte mail : les prochains rendez-vous, les billetteries qui ouvrent, les nouveaux clubs, les résultats et les coulisses. Cinq minutes de lecture, pas plus.",
-   "corps": "[aside:lettre]\n[form:lettre]\n\n## Comment ça marche\nUne lettre au début de chaque trimestre : à la rentrée de septembre, début janvier et début avril. Entre deux lettres, une édition spéciale peut arriver quand il le faut (ouverture d'une billetterie, résultats des élections), mais jamais plus.\n\nIl existe trois versions : une pour les élèves, une pour les parents, une pour les anciens et les partenaires. Choisis la tienne dans le formulaire. Chaque lettre se termine par un lien de désinscription, qui marche immédiatement.\n\n## Les anciennes lettres\n[lettres]",
+   "corps": "[aside:newsletter]\n[form:newsletter]\n\n## Comment ça marche\nUne newsletter au début de chaque trimestre : à la rentrée de septembre, début janvier et début avril. Entre deux newsletters, une édition spéciale peut arriver quand il le faut (ouverture d'une billetterie, résultats des élections), mais jamais plus.\n\nIl existe trois versions : une pour les élèves, une pour les parents, une pour les anciens et les partenaires. Choisis la tienne dans le formulaire. Chaque newsletter se termine par un lien de désinscription, qui marche immédiatement.\n\n## Les anciennes newsletters\n[newsletters]",
    "image": "",
    "ordre": 1,
    "publie": "oui"
@@ -232,8 +264,8 @@
    "slug": "archives",
    "rubrique": "archives",
    "titre": "Archives",
-   "chapo": "De la tradition théâtrale des jésuites au LLG MUN : l'histoire de la vie lycéenne à Louis-le-Grand, et de la MDL depuis 2013.",
-   "corps": "[frise-longue]\n\n## Année par année\n[annees]",
+   "chapo": "La mémoire de la MDL depuis sa création en 2013 : chaque année, chaque événement, chaque journal, chaque document officiel.",
+   "corps": "[portes-archives]",
    "image": "",
    "ordre": 0,
    "publie": "oui"
@@ -313,7 +345,7 @@
    "rubrique": "aide",
    "titre": "Vous êtes parent",
    "chapo": "La Maison des Lycéens est l'association des élèves de Louis-le-Grand. Dirigée par onze élèves élus, elle organise les clubs, les ateliers de musique et de théâtre, les pulls et photos de classe, le yearbook et les soirées du lycée. Voici l'essentiel de ce qu'il faut savoir.",
-   "corps": "**L'adhésion.** 15 € par an, payable en ligne. Elle n'est pas obligatoire, mais donne accès aux activités réservées aux membres. En cas de difficulté financière, une solution est toujours trouvée : contactez-nous en toute discrétion.\n\n**Un cadre.** La MDL est une association loi 1901 qui agit avec l'autorisation du proviseur et lui rend compte régulièrement. Ses comptes sont transmis chaque année au conseil d'administration du lycée.\n\n**Les soirées.** Organisées dans des salles parisiennes privées, avec un service de sécurité professionnel, un vestiaire et des élus présents toute la soirée. Chaque page de soirée indique les horaires, l'adresse et les modalités de retour.\n\n**L'argent.** La page [Budget](/la-mdl/budget) détaille où va chaque euro.\n\n**Le droit à l'image.** Aucune photo d'élève reconnaissable n'est publiée sans accord ; les photos de soirées ne sont visibles que par les adhérents connectés ; toute photo est retirée sur simple demande.\n\n**Restez informés.** [Abonnez-vous à la Lettre de la MDL](/actualites/lettre) (version parents).\n\n**Les associations de parents.** FCPE et PEEP de Louis-le-Grand.",
+   "corps": "**L'adhésion.** 15 € par an, payable en ligne. Elle n'est pas obligatoire, mais donne accès aux activités réservées aux membres. En cas de difficulté financière, une solution est toujours trouvée : contactez-nous en toute discrétion.\n\n**Un cadre.** La MDL est une association loi 1901 qui agit avec l'autorisation du proviseur et lui rend compte régulièrement. Ses comptes sont transmis chaque année au conseil d'administration du lycée.\n\n**Les soirées.** Organisées dans des salles parisiennes privées, avec un service de sécurité professionnel, un vestiaire et des élus présents toute la soirée. Chaque page de soirée indique les horaires, l'adresse et les modalités de retour.\n\n**L'argent.** La page [Budget](/la-mdl/budget) détaille où va chaque euro.\n\n**Le droit à l'image.** Aucune photo d'élève reconnaissable n'est publiée sans accord ; les photos de soirées ne sont visibles que par les adhérents connectés ; toute photo est retirée sur simple demande.\n\n**Restez informés.** [Abonnez-vous à la newsletter de la MDL](/actualites/newsletter) (version parents).\n\n**Les associations de parents.** FCPE et PEEP de Louis-le-Grand.",
    "image": "",
    "ordre": 3,
    "publie": "oui"
@@ -4877,24 +4909,981 @@
    "ordre": 7
   }
  ],
- "instagram": [
+ "lettres": [],
+ "formulaires": [
   {
-   "compte": "musica.louislegrand",
-   "nom": "Musica",
-   "lie_a": "club:musica"
+   "slug": "newsletter",
+   "nom": "Newsletter",
+   "ouvert": "oui",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Je m'abonne",
+   "intro": "",
+   "message": "",
+   "message_ferme": "",
+   "adherents": "non"
   },
   {
-   "compte": "pratique_artistique",
-   "nom": "Atelier de pratiques artistiques",
-   "lie_a": "club:pratiques-artistiques"
+   "slug": "creer-un-club",
+   "nom": "Créer un club",
+   "ouvert": "oui",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Envoyer la fiche de club",
+   "intro": "",
+   "message": "",
+   "message_ferme": "",
+   "adherents": "oui"
   },
   {
-   "compte": "club.unicef_llg",
-   "nom": "Club UNICEF",
-   "lie_a": "club:unicef"
+   "slug": "reprendre-un-club",
+   "nom": "Reprendre un club",
+   "ouvert": "oui",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Reprendre ce club",
+   "intro": "",
+   "message": "",
+   "message_ferme": "",
+   "adherents": "oui"
+  },
+  {
+   "slug": "monter-une-piece",
+   "nom": "Monter une pièce",
+   "ouvert": "oui",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Envoyer la fiche de troupe",
+   "intro": "",
+   "message": "",
+   "message_ferme": "",
+   "adherents": "oui"
+  },
+  {
+   "slug": "financer-un-projet",
+   "nom": "Financer un projet",
+   "ouvert": "oui",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Envoyer la demande",
+   "intro": "",
+   "message": "",
+   "message_ferme": "",
+   "adherents": "oui"
+  },
+  {
+   "slug": "candidature",
+   "nom": "Candidature au CA",
+   "ouvert": "non",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Déposer ma candidature",
+   "intro": "",
+   "message": "",
+   "message_ferme": "Les candidatures au conseil d'administration ouvrent en septembre, avant l'assemblée générale.",
+   "adherents": "oui"
+  },
+  {
+   "slug": "benevoles",
+   "nom": "Donner un coup de main",
+   "ouvert": "oui",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Je me propose",
+   "intro": "",
+   "message": "",
+   "message_ferme": "",
+   "adherents": "non"
+  },
+  {
+   "slug": "idees",
+   "nom": "Boîte à idées",
+   "ouvert": "oui",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Envoyer mon idée",
+   "intro": "",
+   "message": "",
+   "message_ferme": "",
+   "adherents": "non"
+  },
+  {
+   "slug": "contribuer",
+   "nom": "Contribuer aux archives",
+   "ouvert": "oui",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Envoyer",
+   "intro": "",
+   "message": "",
+   "message_ferme": "",
+   "adherents": "non"
+  },
+  {
+   "slug": "signaler",
+   "nom": "Signaler un problème",
+   "ouvert": "oui",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Envoyer le signalement",
+   "intro": "",
+   "message": "",
+   "message_ferme": "",
+   "adherents": "non"
+  },
+  {
+   "slug": "contact",
+   "nom": "Nous contacter",
+   "ouvert": "oui",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Envoyer",
+   "intro": "",
+   "message": "",
+   "message_ferme": "",
+   "adherents": "non"
+  },
+  {
+   "slug": "got-talent",
+   "nom": "Inscription LLG Got Talent",
+   "ouvert": "non",
+   "ouverture": "",
+   "fermeture": "",
+   "bouton": "Je veux participer",
+   "intro": "",
+   "message": "",
+   "message_ferme": "Les inscriptions à LLG Got Talent ouvriront au printemps : elles seront annoncées dans l'agenda et la newsletter.",
+   "adherents": "non"
   }
  ],
- "lettres": [],
+ "questions": [
+  {
+   "formulaire": "newsletter",
+   "ordre": 1,
+   "question": "Adresse e-mail",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "newsletter",
+   "ordre": 2,
+   "question": "Profil",
+   "type": "select",
+   "choix": "Élève du secondaire ; Élève de prépa ; Parent ; Professeur ou personnel ; Ancien élève",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "profil"
+  },
+  {
+   "formulaire": "newsletter",
+   "ordre": 3,
+   "question": "J'accepte de recevoir la newsletter de la MDL. Je peux me désinscrire à tout moment.",
+   "type": "case",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "consentement"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 1,
+   "question": "Année scolaire",
+   "type": "fixe",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "annee"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 2,
+   "question": "Nom du club",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "nom_club"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 3,
+   "question": "Détails : nature, activité, lieu souhaité, fréquence",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "details"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 4,
+   "question": "Responsable(s) : nom, prénom, classe (3 au plus)",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "responsables"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 5,
+   "question": "Adresse e-mail du responsable",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "Visible par les élus uniquement, jamais publiée",
+   "slug": "email"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 6,
+   "question": "Numéro de portable",
+   "type": "tel",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "Visible par les élus uniquement, jamais publié",
+   "slug": "telephone"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 7,
+   "question": "Nombre d'adhérents prévu",
+   "type": "number",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "nb_adherents"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 8,
+   "question": "Participation financière des membres, le cas échéant",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "participation"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 9,
+   "question": "Budget demandé à la MDL (montant et justification)",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "budget"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 10,
+   "question": "Je m'engage à vérifier que tous les membres de mon club ont cotisé à la MDL",
+   "type": "case",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "engagement"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 11,
+   "question": "Signature : nom et prénom",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "signature"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 12,
+   "question": "Pour la page du site : accroche en une ligne",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "accroche"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 13,
+   "question": "Pour la page du site : texte de présentation",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "presentation"
+  },
+  {
+   "formulaire": "creer-un-club",
+   "ordre": 14,
+   "question": "Compte Instagram du club",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "instagram"
+  },
+  {
+   "formulaire": "reprendre-un-club",
+   "ordre": 1,
+   "question": "Club à reprendre",
+   "type": "select-sommeil",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "club"
+  },
+  {
+   "formulaire": "reprendre-un-club",
+   "ordre": 2,
+   "question": "Ce que tu veux faire cette année (activité, lieu, fréquence)",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "details"
+  },
+  {
+   "formulaire": "reprendre-un-club",
+   "ordre": 3,
+   "question": "Responsable(s) : nom, prénom, classe",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "responsables"
+  },
+  {
+   "formulaire": "reprendre-un-club",
+   "ordre": 4,
+   "question": "Adresse e-mail",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "reprendre-un-club",
+   "ordre": 5,
+   "question": "Numéro de portable",
+   "type": "tel",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "telephone"
+  },
+  {
+   "formulaire": "reprendre-un-club",
+   "ordre": 6,
+   "question": "Nombre d'adhérents prévu",
+   "type": "number",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "nb_adherents"
+  },
+  {
+   "formulaire": "reprendre-un-club",
+   "ordre": 7,
+   "question": "Budget demandé à la MDL",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "budget"
+  },
+  {
+   "formulaire": "reprendre-un-club",
+   "ordre": 8,
+   "question": "Je m'engage à vérifier que tous les membres de mon club ont cotisé à la MDL",
+   "type": "case",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "engagement"
+  },
+  {
+   "formulaire": "reprendre-un-club",
+   "ordre": 9,
+   "question": "Signature : nom et prénom",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "signature"
+  },
+  {
+   "formulaire": "monter-une-piece",
+   "ordre": 1,
+   "question": "Titre de la pièce",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "titre_piece"
+  },
+  {
+   "formulaire": "monter-une-piece",
+   "ordre": 2,
+   "question": "Auteur",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "auteur"
+  },
+  {
+   "formulaire": "monter-une-piece",
+   "ordre": 3,
+   "question": "J'ai vérifié les droits d'auteur (ou le texte est dans le domaine public)",
+   "type": "case",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "droits"
+  },
+  {
+   "formulaire": "monter-une-piece",
+   "ordre": 4,
+   "question": "Responsable(s) : nom, prénom, classe",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "responsables"
+  },
+  {
+   "formulaire": "monter-une-piece",
+   "ordre": 5,
+   "question": "Adresse e-mail",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "monter-une-piece",
+   "ordre": 6,
+   "question": "Nombre de rôles",
+   "type": "number",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "roles"
+  },
+  {
+   "formulaire": "monter-une-piece",
+   "ordre": 7,
+   "question": "Besoins techniques (son, lumière, décors, costumes)",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "besoins"
+  },
+  {
+   "formulaire": "monter-une-piece",
+   "ordre": 8,
+   "question": "Budget demandé à la MDL",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "budget"
+  },
+  {
+   "formulaire": "monter-une-piece",
+   "ordre": 9,
+   "question": "Dates de représentation souhaitées",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "dates"
+  },
+  {
+   "formulaire": "financer-un-projet",
+   "ordre": 1,
+   "question": "Porteurs du projet : nom, prénom, classe",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "porteurs"
+  },
+  {
+   "formulaire": "financer-un-projet",
+   "ordre": 2,
+   "question": "Adresse e-mail",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "financer-un-projet",
+   "ordre": 3,
+   "question": "Description du projet",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "description"
+  },
+  {
+   "formulaire": "financer-un-projet",
+   "ordre": 4,
+   "question": "Public concerné",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "public"
+  },
+  {
+   "formulaire": "financer-un-projet",
+   "ordre": 5,
+   "question": "Date ou période",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "date"
+  },
+  {
+   "formulaire": "financer-un-projet",
+   "ordre": 6,
+   "question": "Montant demandé (€)",
+   "type": "number",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "montant"
+  },
+  {
+   "formulaire": "financer-un-projet",
+   "ordre": 7,
+   "question": "Lien vers le devis (Drive)",
+   "type": "url",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "devis"
+  },
+  {
+   "formulaire": "financer-un-projet",
+   "ordre": 8,
+   "question": "Autres financements",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "autres"
+  },
+  {
+   "formulaire": "candidature",
+   "ordre": 1,
+   "question": "Nom et prénom",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "nom"
+  },
+  {
+   "formulaire": "candidature",
+   "ordre": 2,
+   "question": "Classe",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "Exemple : 2nde 3, 1re 5, MPSI 2, Khâgne",
+   "slug": "classe"
+  },
+  {
+   "formulaire": "candidature",
+   "ordre": 3,
+   "question": "Adresse e-mail",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "candidature",
+   "ordre": 4,
+   "question": "Lien vers ta profession de foi (PDF sur Drive)",
+   "type": "url",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "profession"
+  },
+  {
+   "formulaire": "candidature",
+   "ordre": 5,
+   "question": "Lien vers ta photo (facultatif)",
+   "type": "url",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "photo"
+  },
+  {
+   "formulaire": "benevoles",
+   "ordre": 1,
+   "question": "Nom et prénom",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "nom"
+  },
+  {
+   "formulaire": "benevoles",
+   "ordre": 2,
+   "question": "Classe",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "classe"
+  },
+  {
+   "formulaire": "benevoles",
+   "ordre": 3,
+   "question": "Adresse e-mail",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "benevoles",
+   "ordre": 4,
+   "question": "Missions qui t'intéressent",
+   "type": "cases",
+   "choix": "Journées portes ouvertes ; Régie son et lumière de LLG Got Talent ; Photos des soirées ; Mise en page du yearbook ; Staff du LLG MUN ; Décoration de la Semaine de Noël",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "missions"
+  },
+  {
+   "formulaire": "benevoles",
+   "ordre": 5,
+   "question": "Disponibilités",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "disponibilites"
+  },
+  {
+   "formulaire": "idees",
+   "ordre": 1,
+   "question": "Ton idée",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "idee"
+  },
+  {
+   "formulaire": "idees",
+   "ordre": 2,
+   "question": "Catégorie",
+   "type": "select",
+   "choix": "Soirée ; Journée à thème ; Foyer ; Club ; Service ; Autre",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "categorie"
+  },
+  {
+   "formulaire": "idees",
+   "ordre": 3,
+   "question": "Adresse e-mail (facultatif, pour te répondre)",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "contribuer",
+   "ordre": 1,
+   "question": "Nom",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "nom"
+  },
+  {
+   "formulaire": "contribuer",
+   "ordre": 2,
+   "question": "Années au lycée",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "annees"
+  },
+  {
+   "formulaire": "contribuer",
+   "ordre": 3,
+   "question": "Adresse e-mail",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "contribuer",
+   "ordre": 4,
+   "question": "Type de document",
+   "type": "select",
+   "choix": "Photo ; Affiche ; Programme ; Journal ; Pull ; Témoignage ; Autre",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "type"
+  },
+  {
+   "formulaire": "contribuer",
+   "ordre": 5,
+   "question": "Année concernée",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "annee"
+  },
+  {
+   "formulaire": "contribuer",
+   "ordre": 6,
+   "question": "Description",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "description"
+  },
+  {
+   "formulaire": "contribuer",
+   "ordre": 7,
+   "question": "Lien vers le fichier (Drive, WeTransfer…)",
+   "type": "url",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "lien"
+  },
+  {
+   "formulaire": "contribuer",
+   "ordre": 8,
+   "question": "J'autorise la MDL à publier ce document",
+   "type": "case",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "autorisation"
+  },
+  {
+   "formulaire": "signaler",
+   "ordre": 1,
+   "question": "Type de problème",
+   "type": "select",
+   "choix": "Matériel cassé au foyer ; Erreur sur le site ; Photo à retirer ; Comportement inapproprié lors d'un événement ; Autre",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "type"
+  },
+  {
+   "formulaire": "signaler",
+   "ordre": 2,
+   "question": "Lieu ou page concernée",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "lieu"
+  },
+  {
+   "formulaire": "signaler",
+   "ordre": 3,
+   "question": "Description",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "description"
+  },
+  {
+   "formulaire": "signaler",
+   "ordre": 4,
+   "question": "Adresse e-mail (facultatif)",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "contact",
+   "ordre": 1,
+   "question": "Nom",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "nom"
+  },
+  {
+   "formulaire": "contact",
+   "ordre": 2,
+   "question": "Adresse e-mail",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "contact",
+   "ordre": 3,
+   "question": "Vous êtes",
+   "type": "select",
+   "choix": "Élève ; Parent ; Professeur ou personnel ; Ancien élève ; Presse ; Autre",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "profil"
+  },
+  {
+   "formulaire": "contact",
+   "ordre": 4,
+   "question": "Sujet",
+   "type": "select-contacts",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "sujet"
+  },
+  {
+   "formulaire": "contact",
+   "ordre": 5,
+   "question": "Message",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "message"
+  },
+  {
+   "formulaire": "got-talent",
+   "ordre": 1,
+   "question": "Nom et prénom (ou nom du groupe)",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "nom"
+  },
+  {
+   "formulaire": "got-talent",
+   "ordre": 2,
+   "question": "Classe",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "classe"
+  },
+  {
+   "formulaire": "got-talent",
+   "ordre": 3,
+   "question": "Adresse e-mail",
+   "type": "email",
+   "choix": "",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "email"
+  },
+  {
+   "formulaire": "got-talent",
+   "ordre": 4,
+   "question": "Type de numéro",
+   "type": "select",
+   "choix": "Chant ; Danse ; Musique ; Humour ; Autre",
+   "obligatoire": "oui",
+   "aide": "",
+   "slug": "numero"
+  },
+  {
+   "formulaire": "got-talent",
+   "ordre": 5,
+   "question": "Durée",
+   "type": "text",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "duree"
+  },
+  {
+   "formulaire": "got-talent",
+   "ordre": 6,
+   "question": "Besoins techniques",
+   "type": "textarea",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "besoins"
+  },
+  {
+   "formulaire": "got-talent",
+   "ordre": 7,
+   "question": "Lien vers une vidéo",
+   "type": "url",
+   "choix": "",
+   "obligatoire": "non",
+   "aide": "",
+   "slug": "video"
+  }
+ ],
+ "menu_mobile": [
+  {
+   "texte": "Accueil",
+   "lien": "/",
+   "icone": "accueil",
+   "ordre": 1
+  },
+  {
+   "texte": "Actualités",
+   "lien": "/actualites",
+   "icone": "actualites",
+   "ordre": 2
+  },
+  {
+   "texte": "Agenda",
+   "lien": "/actualites/agenda",
+   "icone": "agenda",
+   "ordre": 3
+  },
+  {
+   "texte": "Mon espace",
+   "lien": "/mon-espace",
+   "icone": "perso",
+   "ordre": 4
+  }
+ ],
  "bas_de_page": [
   {
    "colonne": "Liens rapides",
@@ -4958,8 +5947,8 @@
   },
   {
    "colonne": "Réseaux",
-   "texte": "La Lettre de la MDL",
-   "lien": "/actualites/lettre",
+   "texte": "La newsletter de la MDL",
+   "lien": "/actualites/newsletter",
    "ordre": 11
   }
  ],
