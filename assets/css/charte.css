@@ -1,0 +1,74 @@
+/* =====================================================================
+   Charte de la MDL Louis-le-Grand, partagée par le site et le hub des élus.
+   Police LLG Type, 4 couleurs + blanc, motif des crochets du logo.
+   ===================================================================== */
+
+@font-face {
+  font-family: "LLG Type";
+  src: url("../fonts/LLGType-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LLG Type";
+  src: url("../fonts/LLGType-Black.woff") format("woff");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LLG Type";
+  src: url("../fonts/LLGType-Light.woff") format("woff");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LLG Type";
+  src: url("../fonts/LLGType-LightItalique.woff") format("woff");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --nuit: #02205f;
+  --ciel: #d6e7fb;
+  --ardoise: #6884b4;
+  --rose: #ffddf2;
+  --blanc: #ffffff;
+  --nuit-2: #0a2d78;
+  --ciel-2: #eef5fd;
+  --trait: #c9d6ea;
+  --largeur: 1180px;
+  --rayon: 6px;
+  --entete: 68px;
+  --police: "LLG Type", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Le motif des crochets du logo */
+.crochets {
+  position: relative;
+  display: inline-block;
+  padding: 10px 18px;
+}
+.crochets::before,
+.crochets::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: currentColor;
+  border-style: solid;
+}
+.crochets::before {
+  top: 0;
+  left: 0;
+  border-width: 3px 0 0 3px;
+}
+.crochets::after {
+  bottom: 0;
+  right: 0;
+  border-width: 0 3px 3px 0;
+}

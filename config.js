@@ -1,15 +1,14 @@
 /*
- * Réglages du site de la MDL — le seul fichier à modifier à l'installation.
+ * Réglages du site de la MDL : le seul fichier à modifier à l'installation.
  *
- * API_URL : l'adresse de l'application web Google Apps Script (elle finit par /exec).
- *           Tant qu'elle est vide, le site affiche le contenu de démonstration
- *           (data/demo.json) et l'espace perso fonctionne en mode démonstration.
+ * API_URL      adresse de l'application web du programme de l'API (Apps Script), qui finit par /exec.
+ * CACHE_MINUTES durée pendant laquelle le contenu reste en mémoire dans le navigateur avant d'être redemandé.
+ * GOATCOUNTER  mesure d'audience sans cookie, facultative (exemple : "https://mdl-llg.goatcounter.com/count").
+ *
+ * Ce fichier est public : n'y mets jamais de clé, de mot de passe ou de secret.
  */
 window.MDL_CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbz63-0PKcJNGRJfxSRIWYoovJGXtqlhSxIyclOsVrdqIWjuiB3p8ACzNZDc91VTuV4h/exec",
-  DEMO_DATA: "data/demo.json",
-  // Durée pendant laquelle le contenu reste en mémoire dans le navigateur avant d'être redemandé (minutes)
+  API_URL: "https://script.google.com/macros/s/AKfycbwZ05BileNlH1N7j8SLuFuGOUFBxy6V8UmTtGB0uraABPu8yE6WwCDd0LTOEoZQgWcO/exec",
   CACHE_MINUTES: 10,
-  // Mesure d'audience sans cookie (GoatCounter) : mettre par exemple "https://mdl-llg.goatcounter.com/count"
   GOATCOUNTER: ""
 };
