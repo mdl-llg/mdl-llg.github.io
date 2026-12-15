@@ -19,7 +19,7 @@
 
   var MODULES = [
     ["accueil", "Accueil", "⌂"],
-    ["merch", "Merch", "◈"],
+    ["merch", "Pulls et T-shirts", "◈"],
     ["tresorerie", "Trésorerie", "€"],
     ["helloasso", "HelloAsso", "♥"],
     ["adherents", "Adhérents", "◉"],
@@ -1042,13 +1042,15 @@
 
   /* ================================================================== Merch */
 
+  var anneePulls = "";
+
   ROUTES.merch = function (p) {
     if (p[0] === "encaissements") return pageEncaissements();
     if (p[0] === "rattacher") return pageRattacher();
     if (p[0] === "stats") return pageStatsMerch();
     if (p[0] === "produits" || p[0] === "codes")
       return pageOnglets(
-        "Merch",
+        "Pulls et T-shirts",
         "merch",
         [
           [
@@ -1071,10 +1073,12 @@
           ]
         ],
         p[0],
-        '<p><a href="#/merch">← Merch</a></p>'
+        '<p><a href="#/merch">← Pulls et T-shirts</a></p>'
       );
     if (p[0]) return pageGroupe(p[0]);
-    api("merch", {})
+    var demande = {};
+    if (anneePulls) demande.annee = anneePulls;
+    api("merch", demande)
       .then(function (r) {
         var four = r.fournisseur;
         var filtre =
@@ -1085,9 +1089,11 @@
             })
             .join("") +
           '<option value="retard">En retard</option></select>';
-        var actions = peut("merch", "creer")
-          ? '<button class="bouton" id="nouveau-groupe">+ Commande groupée</button>'
-          : "";
+        var actions =
+          (peut("merch", "modifier") && voit("nominatif") && !four
+            ? '<button class="bouton bouton--clair" id="regrouper">Regrouper maintenant</button> '
+            : "") +
+          (peut("merch", "creer") ? '<button class="bouton" id="nouveau-groupe">+ Commande groupée</button>' : "");
         var liens = four
           ? ""
           : '<nav class="onglets"><a href="#/merch" aria-current="page">Commandes groupées</a>' +
@@ -1095,9 +1101,14 @@
             (voit("nominatif") ? '<a href="#/merch/encaissements">Encaissements</a>' : "") +
             '<a href="#/merch/stats">Statistiques</a><a href="#/merch/produits">Produits et codes</a></nav>';
         var v = vue(
-          titre(four ? "Vos commandes" : "Merch", actions) +
+          titre(four ? "Vos commandes" : "Pulls et T-shirts", actions) +
             liens +
+            (four
+              ? ""
+              : '<p class="note">Chaque heure, les achats HelloAsso sont réunis tout seuls par classe ou par club, d’après le nom du produit et de la boutique.</p>') +
             '<div class="barre">' +
+            choixAnnee("annee-pulls", r.annees, r.annee) +
+            " " +
             filtre +
             ' <input type="search" id="q-groupe" placeholder="Classe ou club" aria-label="Rechercher une commande groupée"></div>' +
             '<ul class="cartes">' +
@@ -1150,11 +1161,51 @@
         };
         $("#filtre-statut").addEventListener("change", filtrer);
         $("#q-groupe").addEventListener("input", filtrer);
+        $("#annee-pulls").addEventListener("change", function () {
+          anneePulls = this.value;
+          ROUTES.merch([]);
+        });
+        var re = $("#regrouper");
+        if (re)
+          re.addEventListener("click", function () {
+            re.disabled = true;
+            api("merch-regrouper")
+              .then(function (x) {
+                message(
+                  x.rattaches +
+                    " article(s) rangé(s), " +
+                    x.crees +
+                    " commande(s) groupée(s) créée(s)" +
+                    (x.restants ? ", " + x.restants + " à rattacher à la main." : "."),
+                  "ok"
+                );
+                ROUTES.merch([]);
+              })
+              .catch(function (e) {
+                re.disabled = false;
+                echec(e);
+              });
+          });
         var b = $("#nouveau-groupe");
         if (b) b.addEventListener("click", formulaireGroupe);
       })
       .catch(echec);
   };
+
+  /** Menu déroulant des années scolaires. */
+  function choixAnnee(id, annees, choisie) {
+    return (
+      '<select id="' +
+      id +
+      '" aria-label="Année scolaire">' +
+      annees
+        .map(function (a) {
+          return "<option" + (a === choisie ? " selected" : "") + ">" + esc(a) + "</option>";
+        })
+        .join("") +
+      "</select>"
+    );
+  }
 
   function formulaireGroupe() {
     var boite = ouvrirFenetre(
@@ -1323,6 +1374,9 @@
                           ? ' <span class="pastille">code promo</span>'
                           : "") +
                       (a.statut === "Remboursé" ? ' <span class="pastille pastille--alerte">remboursé</span>' : "") +
+                      (peut("merch", "modifier")
+                        ? ' <button class="lien petit" data-deplacer="' + a._ligne + '">déplacer</button>'
+                        : "") +
                       "</li>"
                     );
                   })
@@ -1363,6 +1417,11 @@
               });
           });
         });
+        $$("[data-deplacer]", v).forEach(function (b) {
+          b.addEventListener("click", function () {
+            deplacerArticle(b.getAttribute("data-deplacer"), g);
+          });
+        });
         var q = $("#q-article", v);
         if (q)
           q.addEventListener("input", function () {
@@ -1375,6 +1434,37 @@
           b.addEventListener("click", function () {
             documentMerch(b.getAttribute("data-doc"), r);
           });
+        });
+      })
+      .catch(echec);
+  }
+
+  /** Corrige un rangement : envoie un article dans une autre commande groupée de la même année. */
+  function deplacerArticle(ligne, g) {
+    api("merch", { annee: g.annee })
+      .then(function (r) {
+        var autres = r.groupes.filter(function (x) {
+          return x.id !== g.id;
+        });
+        if (!autres.length) return message("Il n’y a pas d’autre commande groupée cette année.", "erreur");
+        var boite = ouvrirFenetre(
+          '<h2>Déplacer l’article</h2><form class="pile"><div class="champ"><label>Nouvelle commande groupée<select name="groupe">' +
+            autres
+              .map(function (x) {
+                return '<option value="' + esc(x.id) + '">' + esc(x.nom) + "</option>";
+              })
+              .join("") +
+            '</select></label></div><div class="actions"><button class="bouton">Déplacer</button></div></form>'
+        );
+        $("form", boite).addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          api("merch-rattacher", { groupe: ev.target.groupe.value, lignes: [Number(ligne)] })
+            .then(function () {
+              fermerFenetre();
+              message("Article déplacé.", "ok");
+              pageGroupe(g.id);
+            })
+            .catch(echec);
         });
       })
       .catch(echec);
@@ -1592,25 +1682,34 @@
               .join("")
           );
         };
+        // Une ligne par produit : on choisit une fois pour tous les élèves, et le hub retient le choix.
+        var produits = [];
+        var connus = {};
+        r.articles.forEach(function (a) {
+          var k = a.boutique + "|" + a.produit;
+          if (!connus[k]) {
+            connus[k] = { boutique: a.boutique, produit: a.produit, lignes: [], suggestion: a.suggestion };
+            produits.push(connus[k]);
+          }
+          connus[k].lignes.push(a._ligne);
+        });
         var v = vue(
-          '<p><a href="#/merch">← Merch</a></p>' +
+          '<p><a href="#/merch">← Pulls et T-shirts</a></p>' +
             titre("Articles à rattacher") +
-            '<p class="note">Le hub propose la commande groupée dont la classe ou le club apparaît dans le nom du produit. Vérifie, puis enregistre.</p>' +
-            (r.articles.length
-              ? '<table class="table"><thead><tr><th>Élève</th><th>Produit</th><th>Taille</th><th>Commande groupée</th></tr></thead><tbody>' +
-                r.articles
-                  .map(function (a) {
+            '<p class="note">Ici, seulement les produits dont le nom ne dit ni la classe ni le club. Choisis une fois la commande groupée : les achats suivants du même produit suivront tout seuls.</p>' +
+            (produits.length
+              ? '<table class="table"><thead><tr><th>Produit</th><th>Articles</th><th>Commande groupée</th></tr></thead><tbody>' +
+                produits
+                  .map(function (a, i) {
                     return (
                       "<tr><td>" +
-                      esc(a.eleve) +
-                      "</td><td>" +
                       esc(a.produit) +
                       '<br><span class="petit">' +
                       esc(a.boutique) +
                       "</span></td><td>" +
-                      esc(a.taille) +
-                      '</td><td><select data-ligne="' +
-                      a._ligne +
+                      a.lignes.length +
+                      '</td><td><select data-produit="' +
+                      i +
                       '" aria-label="Commande groupée">' +
                       options(a.suggestion) +
                       "</select></td></tr>"
@@ -1623,23 +1722,25 @@
         var b = $("#rattacher", v);
         if (b)
           b.addEventListener("click", function () {
-            var parGroupe = {};
-            $$("select[data-ligne]", v).forEach(function (s) {
-              if (!s.value) return;
-              (parGroupe[s.value] = parGroupe[s.value] || []).push(Number(s.getAttribute("data-ligne")));
-            });
-            var ids = Object.keys(parGroupe);
-            ids
-              .reduce(function (p, id) {
+            b.disabled = true;
+            $$("select[data-produit]", v)
+              .filter(function (s) {
+                return s.value;
+              })
+              .reduce(function (p, s) {
                 return p.then(function () {
-                  return api("merch-rattacher", { groupe: id, lignes: parGroupe[id] });
+                  var lignes = produits[Number(s.getAttribute("data-produit"))].lignes;
+                  return api("merch-rattacher", { groupe: s.value, lignes: lignes, retenir: true });
                 });
               }, Promise.resolve())
               .then(function () {
                 message("Rattachements enregistrés.", "ok");
                 pageRattacher();
               })
-              .catch(echec);
+              .catch(function (e) {
+                b.disabled = false;
+                echec(e);
+              });
           });
       })
       .catch(echec);
@@ -1649,8 +1750,8 @@
     api("merch-stats")
       .then(function (r) {
         vue(
-          '<p><a href="#/merch">← Merch</a></p>' +
-            titre("Statistiques du merch " + r.annee) +
+          '<p><a href="#/merch">← Pulls et T-shirts</a></p>' +
+            titre("Statistiques des pulls et T-shirts " + r.annee) +
             '<section class="chiffres"><div class="chiffre"><span class="chiffre__valeur">' +
             r.articles +
             '</span><span>articles</span></div><div class="chiffre"><span class="chiffre__valeur">' +
@@ -1695,7 +1796,7 @@
           return e.recu_le;
         });
         var v = vue(
-          '<p><a href="#/merch">← Merch</a></p>' +
+          '<p><a href="#/merch">← Pulls et T-shirts</a></p>' +
             titre(
               "Encaissements",
               peut("merch", "exporter")
@@ -2022,8 +2123,8 @@
               ? '<button class="bouton bouton--clair" id="synchro">Chercher les nouvelles campagnes</button>'
               : ""
           ) +
-            '<p class="note">Chaque formulaire HelloAsso est classé (adhésion, billetterie, merch…). Le hub propose un classement d’après le type ; confirme-le.</p>' +
-            '<table class="table"><thead><tr><th>Campagne</th><th>Ventes</th><th>Usage</th></tr></thead><tbody>' +
+            '<p class="note">Chaque formulaire HelloAsso est classé (adhésion, billetterie, pulls et T-shirts…). Le hub propose un classement d’après le type ; confirme-le. <strong>L’année compte pour les adhésions :</strong> elle vient du titre du formulaire, pas de la date du paiement. Si tu la changes, les adhérents et commandes déjà enregistrés passent dans la bonne année.</p>' +
+            '<table class="table"><thead><tr><th>Campagne</th><th>Ventes</th><th>Année</th><th>Usage</th></tr></thead><tbody>' +
             r.campagnes
               .map(function (c) {
                 var sel =
@@ -2053,16 +2154,32 @@
                   esc(c.titre) +
                   '</strong><br><span class="petit">' +
                   esc(c.type) +
-                  " · " +
-                  esc(c.annee) +
                   (c.usage === "à classer" ? " · à classer" : "") +
                   "</span></td><td>" +
                   c.ventes +
                   (c.montant ? " · " + euros(c.montant) : "") +
-                  "</td><td>" +
+                  '</td><td><select data-annee="' +
+                  c._ligne +
+                  '"' +
+                  (peut("helloasso", "modifier") ? "" : " disabled") +
+                  ' aria-label="Année scolaire">' +
+                  r.annees
+                    .map(function (a) {
+                      return "<option" + (a === c.annee ? " selected" : "") + ">" + esc(a) + "</option>";
+                    })
+                    .join("") +
+                  '</select><br><span class="petit">' +
+                  (c.annee_par === "titre"
+                    ? "lue dans le titre"
+                    : c.annee_par === "dates"
+                      ? "d’après les dates"
+                      : c.annee_par === "élu"
+                        ? "choisie par un élu"
+                        : "à vérifier") +
+                  "</span></td><td>" +
                   sel +
                   (peut("helloasso", "modifier")
-                    ? ' <button class="lien" data-classer="' + c._ligne + '">OK</button>'
+                    ? ' <button class="lien" data-classer="' + c._ligne + '">Enregistrer</button>'
                     : "") +
                   "</td></tr>"
                 );
@@ -2076,10 +2193,14 @@
             api("campagne-classer", {
               ligne: s.getAttribute("data-ligne"),
               v: s.getAttribute("data-v"),
-              usage: s.value
+              usage: s.value,
+              annee: $('select[data-annee="' + b.getAttribute("data-classer") + '"]', v).value
             })
-              .then(function () {
-                message("Classée.", "ok");
+              .then(function (x) {
+                message(
+                  x.deplaces ? "Classée. " + x.deplaces + " ligne(s) passée(s) dans la bonne année." : "Classée.",
+                  "ok"
+                );
                 ROUTES.helloasso();
               })
               .catch(echec);
@@ -2119,8 +2240,9 @@
         "liste"
       );
     var q = "";
+    var annee = "";
     var afficher = function () {
-      api("adherents", { q: q })
+      api("adherents", annee ? { q: q, annee: annee } : { q: q })
         .then(function (r) {
           var v = vue(
             titre(
@@ -2132,6 +2254,9 @@
               (voit("nominatif")
                 ? '<nav class="onglets"><a href="#/adherents" aria-current="page">Adhérents</a><a href="#/adherents/liste">Liste de l’administration</a></nav>'
                 : "") +
+              '<div class="barre">' +
+              choixAnnee("annee-adherents", r.annees, r.annee) +
+              "</div>" +
               '<section class="chiffres"><div class="chiffre"><span class="chiffre__valeur">' +
               r.total +
               "</span><span>adhérents</span></div>" +
@@ -2185,6 +2310,10 @@
                   "</ul></section>"
                 : '<p class="note">La liste nominative est réservée aux personnes qui ont le droit « nominatif ».</p>')
           );
+          $("#annee-adherents", v).addEventListener("change", function () {
+            annee = this.value;
+            afficher();
+          });
           var f = $("#recherche", v);
           if (f)
             f.addEventListener("submit", function (ev) {
@@ -2271,6 +2400,13 @@
                 '<h2>Adhésion payée en espèces ou par chèque</h2><form class="pile">' +
                   '<div class="champ"><label>Prénom<input name="prenom" required></label></div><div class="champ"><label>Nom<input name="nom" required></label></div>' +
                   '<div class="champ"><label>Mail de l’élève<input type="email" name="email" required></label></div><div class="champ"><label>Classe<input name="classe"></label></div>' +
+                  '<div class="champ"><label>Pour l’année scolaire<select name="annee">' +
+                  r.saisie
+                    .map(function (a) {
+                      return "<option>" + esc(a) + "</option>";
+                    })
+                    .join("") +
+                  "</select></label></div>" +
                   '<div class="champ"><label>Mode<select name="mode"><option>espèces</option><option>chèque</option></select></label></div>' +
                   '<div class="champ"><label>Montant reçu (€)<input type="number" step="0.01" name="montant" required></label></div><div class="champ"><label>N° du chèque<input name="cheque_numero"></label></div>' +
                   '<div class="actions"><button class="bouton">Enregistrer</button></div></form>'
@@ -2283,6 +2419,7 @@
                   nom: f.nom.value,
                   email: f.email.value,
                   classe: f.classe.value,
+                  annee: f.annee.value,
                   mode: f.mode.value,
                   montant: f.montant.value,
                   cheque_numero: f.cheque_numero.value
