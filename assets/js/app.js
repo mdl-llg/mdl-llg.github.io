@@ -4813,6 +4813,10 @@
     if (/photo/.test(t)) return "photo";
     return "autre";
   }
+  /** La dernière étape, dite du point de vue de l'élève. */
+  function nomEtape(e) {
+    return e === "Terminée" ? "Récupéré" : e;
+  }
   function suiviCommande(s) {
     return (
       '<div class="suivi-commande"><ol class="etapes-commande etapes-commande--longue" aria-label="Étape ' +
@@ -4820,7 +4824,7 @@
       " sur " +
       s.etapes +
       " : " +
-      esc(s.statut) +
+      esc(nomEtape(s.statut)) +
       '">' +
       ETAPES_MERCH.map(function (e, k) {
         return (
@@ -4828,13 +4832,13 @@
           (k < s.etape ? "fait" : "") +
           (k === s.etape - 1 ? " actuel" : "") +
           '" data-nom="' +
-          esc(e) +
+          esc(nomEtape(e)) +
           " (" +
           (k + 1) +
           "/" +
           s.etapes +
           ')">' +
-          esc(e) +
+          esc(nomEtape(e)) +
           "</li>"
         );
       }).join("") +
@@ -4975,6 +4979,11 @@
       "<span>Adhérent·e " +
       esc(m.annee) +
       "</span></p></div>" +
+      ((d.votes || []).some(function (v) {
+        return !v.deja;
+      })
+        ? '<p class="bandeau-vote"><strong>Un vote est ouvert.</strong> Ton avis compte, deux minutes suffisent. <a class="bouton bouton--petit" href="#votes" data-vers-votes>Voter</a></p>'
+        : "") +
       '<div class="espace-grille"><section class="espace-carte"><h2>Ma carte d\'adhérent</h2>' +
       '<div class="carte-adherent"><div><img class="logo" src="assets/img/logo-blanc.png" alt=""><strong>' +
       esc(m.prenom) +
@@ -5055,7 +5064,7 @@
         : "Ton niveau n'est pas encore connu : vérifie ta classe ci-dessous. ") +
       "Ces liens ne sont visibles que des adhérents connectés.</p></section>" +
       ((d.votes || []).length
-        ? '<section class="bloc"><h2>Votes</h2>' +
+        ? '<section class="bloc" id="votes"><h2>Votes</h2>' +
           d.votes
             .map(function (v) {
               if (v.deja) return "<p><strong>" + esc(v.titre) + "</strong> : ton vote est enregistré.</p>";
@@ -5124,9 +5133,9 @@
               return '<a href="' + lien("/clubs/" + c) + '">' + esc(c) + "</a>";
             })
             .join(", ") +
-          '.</p><p>Pour modifier la page de ton club ou publier une actualité, envoie le texte et les photos aux élus via le <a href="' +
+          '.</p><p>Dans l’<a href="/bureau/">Espace élus</a>, tu modifies la page de ton club, tu publies des actualités et tu vois tes inscrits. Tu n’as pas encore d’accès ? Demande-le via le <a href="' +
           lien("/aide/contacts") +
-          '">formulaire de contact</a> ; la liste des membres est disponible auprès des élus.</p></section>'
+          '">formulaire de contact</a>.</p></section>'
         : "") +
       '</div><p style="margin-top:32px"><button class="bouton bouton--secondaire" type="button" data-deconnexion>Se déconnecter</button></p>'
     );
@@ -5136,6 +5145,12 @@
     return m ? MOIS_ABR[Number(m[2]) - 1] + " " + m[1] : String(v || "");
   }
   function brancherTableauDeBord(tb, d) {
+    var versVotes = tb.querySelector("[data-vers-votes]");
+    if (versVotes)
+      versVotes.addEventListener("click", function (e) {
+        e.preventDefault();
+        tb.querySelector("#votes").scrollIntoView({ behavior: "smooth" });
+      });
     tb.querySelector("[data-deconnexion]").addEventListener("click", deconnexion);
     tb.querySelectorAll("[data-qr]").forEach(dessinerQr);
     brancherCarnet(tb);
