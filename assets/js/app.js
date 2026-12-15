@@ -422,6 +422,7 @@
      (« session », « reconnexion », « connexion »…) qui permet de réagir. */
   function api(action, corps) {
     if (!API) return Promise.reject(new Error("Le site n'est pas encore relié à son API."));
+    if (["join-club", "vote", "update-infos", "logout"].indexOf(action) >= 0) memoireEspace(null);
     return fetch(API + "?action=" + encodeURIComponent(action), {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -4405,7 +4406,7 @@
                   "</h3>" +
                   (g.retarde ? '<p><span class="etiquette etiquette--rose">Retard signalé</span></p>' : "") +
                   suiviCommande(g) +
-                  (g.statut === "Collecte"
+                  (g.statut === ETAPES_MERCH[1]
                     ? '<p class="note">' +
                       esc(g.articles) +
                       " article(s) commandé(s) sur " +
@@ -4553,7 +4554,7 @@
       return (
         tete({
           titre: "Mon espace",
-          chapo: "Entre l'adresse e-mail utilisée pour ton adhésion. Tu vas recevoir un code à 6 chiffres.",
+          chapo: "Entre l'adresse e-mail de ton adhésion ou de ton achat. Tu vas recevoir un code à 6 chiffres.",
           ariane: [["", "Mon espace"]]
         }) +
         '<div class="conteneur" style="padding-bottom:64px" data-connexion>' +
@@ -4590,7 +4591,7 @@
             form.querySelector(".champ").innerHTML =
               '<label for="code-connexion">Code reçu par mail</label><span class="aide">Envoyé à ' +
               esc(email) +
-              ' si cette adresse est celle d\'un adhérent. Valable 10 minutes.</span><input id="code-connexion" class="code-saisie" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>';
+              ' si cette adresse est connue de la MDL. Valable 10 minutes.</span><input id="code-connexion" class="code-saisie" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>';
             btn.textContent = "Me connecter";
             btn.disabled = false;
             retour.innerHTML = "";
@@ -4626,22 +4627,67 @@
     var tb = racine.querySelector("[data-tableau-bord]");
     if (!tb) return;
     var s = session();
+    var montrer = function (d) {
+      tb.innerHTML = d.limite ? espaceLimite(d) : tableauDeBord(d);
+      brancherTableauDeBord(tb, d);
+    };
+    // Déjà ouvert dans cet onglet : affiché tout de suite, puis mis à jour s'il a changé.
+    var garde = memoireEspace();
+    garde = garde && garde.token === s.token ? garde.d : null;
+    if (garde) montrer(garde);
     api("me", { token: s.token })
       .then(function (d) {
-        tb.innerHTML = tableauDeBord(d);
-        brancherTableauDeBord(tb, d);
+        memoireEspace({ token: s.token, d: d });
+        if (!document.body.contains(tb)) return;
+        var ecrit = tb.contains(document.activeElement) && document.activeElement.matches("input, select, textarea");
+        if (!garde || (!ecrit && JSON.stringify(garde) !== JSON.stringify(d))) montrer(d);
       })
       .catch(function (err) {
         if (err.code === "session") {
+          memoireEspace(null);
           naviguer("/mon-espace", true);
           return;
         }
+        if (garde) return;
         tb.innerHTML =
           '<p class="message message--erreur">Impossible de charger ton espace (' +
           esc(err.message) +
           ').</p><p><button class="bouton bouton--secondaire" data-deconnexion>Se déconnecter</button></p>';
         tb.querySelector("[data-deconnexion]").addEventListener("click", deconnexion);
       });
+  }
+  /** Dernier affichage de l'espace, gardé le temps de l'onglet (sans argument : le lire ; null : l'oublier). */
+  function memoireEspace(x) {
+    try {
+      if (x === undefined) return JSON.parse(sessionStorage.getItem("mdl-espace") || "null");
+      if (x) sessionStorage.setItem("mdl-espace", JSON.stringify(x));
+      else sessionStorage.removeItem("mdl-espace");
+    } catch (e) {
+      /* navigation privée stricte */
+    }
+    return null;
+  }
+  /** Ancien adhérent ou acheteur non adhérent : ses achats, et de quoi (ré)adhérer. */
+  function espaceLimite(d) {
+    return (
+      '<div class="espace-tete"><h2>Bonjour' +
+      (d.prenom ? " " + esc(d.prenom) : "") +
+      '</h2></div><div class="infos espace-limite"><h2>' +
+      (d.derniere ? "Ton adhésion " + esc(d.derniere) + " est terminée" : "Tu n'es pas adhérent·e de la MDL") +
+      "</h2><p>Tu retrouves ici tes billets et tes commandes. " +
+      (d.derniere
+        ? "Pour retrouver ta carte, tes clubs, les votes, les groupes WhatsApp et les photos, adhère pour " +
+          esc(d.annee) +
+          "."
+        : "La carte, les clubs et les photos sont réservés aux adhérents, élèves de Louis-le-Grand.") +
+      "</p>" +
+      (d.derniere ? '<p><a class="bouton" href="' + lien("/adherer") + '">Réadhérer</a></p>' : "") +
+      '</div><section class="espace-billets"><h2>Mes billets</h2>' +
+      carnetBillets(d.billets || []) +
+      '</section><div class="tableau-bord"><section class="bloc bloc--large"><h2>Mes commandes</h2>' +
+      listeCommandes(d.commandes || []) +
+      '</section></div><p><button class="bouton bouton--secondaire" type="button" data-deconnexion>Se déconnecter</button></p>'
+    );
   }
   function carnetBillets(billets) {
     if (!billets.length)
@@ -4760,16 +4806,16 @@
       '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 16l16-8 16 8v18l-16 8-16-8z"/><path d="M8 16l16 8 16-8M24 24v18"/></svg>'
   };
   function produitDe(c) {
-    var t = sansAccent((c.type || "") + " " + (c.detail || ""));
-    if (/t-?shirt|tee/.test(t)) return "tshirt";
-    if (/pull|sweat/.test(t)) return "pull";
+    var t = sansAccent((c.type || "") + " " + (c.produit || "") + " " + (c.detail || ""));
+    if (/t-?shirt|\btee/.test(t)) return "tshirt";
+    if (/pull|sweat|hoodie|capuche|crewneck/.test(t)) return "pull";
     if (/yearbook|livre/.test(t)) return "yearbook";
     if (/photo/.test(t)) return "photo";
     return "autre";
   }
   function suiviCommande(s) {
     return (
-      '<div class="suivi-commande"><ol class="etapes-commande etapes-commande--7" aria-label="Étape ' +
+      '<div class="suivi-commande"><ol class="etapes-commande etapes-commande--longue" aria-label="Étape ' +
       s.etape +
       " sur " +
       s.etapes +
@@ -4778,7 +4824,18 @@
       '">' +
       ETAPES_MERCH.map(function (e, k) {
         return (
-          '<li class="' + (k < s.etape ? "fait" : "") + (k === s.etape - 1 ? " actuel" : "") + '">' + esc(e) + "</li>"
+          '<li class="' +
+          (k < s.etape ? "fait" : "") +
+          (k === s.etape - 1 ? " actuel" : "") +
+          '" data-nom="' +
+          esc(e) +
+          " (" +
+          (k + 1) +
+          "/" +
+          s.etapes +
+          ')">' +
+          esc(e) +
+          "</li>"
         );
       }).join("") +
       '</ol><p class="note">' +
@@ -4786,7 +4843,19 @@
       "</p></div>"
     );
   }
-  var ETAPES_MERCH = ["Demande", "Collecte", "BAT", "Production", "Expédiée", "Reçue", "Récupérée"];
+  /* Les mêmes étapes que l'Espace élus, dans le même ordre. */
+  var ETAPES_MERCH = [
+    "Demande reçue",
+    "Commandes ouvertes",
+    "Liste à vérifier",
+    "Tableau à valider",
+    "Visuel à valider",
+    "En fabrication",
+    "En livraison",
+    "Arrivée, à compter",
+    "Disponible",
+    "Terminée"
+  ];
   function listeCommandes(cs) {
     if (!cs.length) return '<p class="note">Aucune commande pour le moment.</p>';
     var annees = [];
@@ -4825,9 +4894,17 @@
             })
             .filter(String);
           return (
-            '<article class="commande"><div class="commande__icone">' +
-            ICONES_PRODUITS[produitDe(c)] +
-            '</div><div class="commande__corps"><h3>' +
+            '<article class="commande">' +
+            (/^https:\/\//.test(c.image || "")
+              ? '<a class="commande__image" href="' +
+                esc(c.image) +
+                '" target="_blank" rel="noopener"><img loading="lazy" src="' +
+                esc(c.image) +
+                '" alt="' +
+                esc(c.produit || "Produit") +
+                '"></a>'
+              : '<div class="commande__icone">' + ICONES_PRODUITS[produitDe(c)] + "</div>") +
+            '<div class="commande__corps"><h3>' +
             esc(c.produit || c.type || "Commande") +
             "</h3>" +
             (details.length
@@ -5093,6 +5170,7 @@
     });
     var s = session();
     var rej = tb.querySelector("[data-rejoindre]");
+    if (!rej) return; // espace limité : ni clubs, ni votes, ni réglages
     rej.addEventListener("submit", function (e) {
       e.preventDefault();
       var v = rej.querySelector("select").value;

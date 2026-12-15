@@ -3914,11 +3914,43 @@ main > * {
 }
 
 /* ---- Suivi des commandes groupées (7 étapes) ---- */
-.etapes-commande--7 {
-  flex-wrap: wrap;
+/* Dix étapes : une barre, avec le nom de l'étape en cours seulement */
+.etapes-commande--longue {
+  gap: 4px;
+  position: relative;
+  padding-bottom: 24px;
 }
-.etapes-commande--7 li {
-  font-size: 12px;
+.etapes-commande--longue li {
+  font-size: 0;
+  padding-top: 8px;
+  position: static;
+}
+.etapes-commande--longue li::before {
+  position: static;
+  display: block;
+}
+.etapes-commande--longue li.actuel::after {
+  content: attr(data-nom);
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--nuit);
+}
+.commande__image {
+  flex: none;
+}
+.commande__image img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--ciel-2, #eef5fd);
+  display: block;
+}
+.espace-limite {
+  margin-bottom: 24px;
 }
 .commande[hidden] {
   display: none;
