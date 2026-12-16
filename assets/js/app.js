@@ -4815,7 +4815,7 @@
   }
   /** La dernière étape, dite du point de vue de l'élève. */
   function nomEtape(e) {
-    return e === "Terminée" ? "Récupéré" : e;
+    return e === "Terminée" ? "Récupéré" : e === "Tableau à valider" ? "Récapitulatif à valider" : e;
   }
   function suiviCommande(s) {
     return (
@@ -4843,7 +4843,9 @@
         );
       }).join("") +
       '</ol><p class="note">' +
+      (s.depuis ? "<strong>" + esc(nomEtape(s.statut)) + "</strong> depuis le " + esc(s.depuis) + ". " : "") +
       esc(s.texte) +
+      (s.colis ? " Suivi du colis : " + esc(s.colis) : "") +
       "</p></div>"
     );
   }
