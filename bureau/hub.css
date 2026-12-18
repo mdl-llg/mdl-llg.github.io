@@ -189,9 +189,20 @@ textarea {
   border-radius: 12px;
   padding: 28px 24px;
 }
+.connexion__tete {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  text-align: center;
+}
 .connexion__logo {
-  width: 120px;
-  margin-bottom: 12px;
+  display: block;
+  width: 150px;
+}
+.connexion__tete h1 {
+  margin: 0;
 }
 
 /* ------------------------------------------------------------ cadre */
@@ -263,10 +274,14 @@ textarea {
   text-decoration: none;
   font-weight: 900;
 }
-.nav a span {
+.nav__icone {
+  display: inline-flex;
+  flex: none;
   width: 22px;
-  text-align: center;
   color: var(--ardoise);
+}
+.nav a[aria-current="page"] .nav__icone {
+  color: var(--nuit);
 }
 .nav a[aria-current="page"] {
   background: var(--ciel);
@@ -733,7 +748,10 @@ tr.ligne--attente td {
 }
 .graphique {
   display: block;
-  max-width: none;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  max-height: 300px;
 }
 .graphique rect {
   fill: var(--ardoise);
@@ -1370,4 +1388,38 @@ label:has(.fichier-cache:focus-visible) {
 /* Les messages passent au-dessus de la barre « pas encore enregistré ». */
 body:has(.a-enregistrer:not([hidden])) #messages {
   bottom: 120px;
+}
+
+/* ------------------------------------------------------------ 3.5 */
+.ligne--alerte {
+  background: var(--rose);
+}
+.puces {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+.puces li {
+  margin: 2px 0;
+}
+.centre {
+  text-align: center;
+}
+.cartes--liste {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+.cartes--liste h2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 0;
+}
+.calcul .infos dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#adhesions .defile {
+  justify-content: center;
 }

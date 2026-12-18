@@ -17,20 +17,49 @@
 
   var etat = { moi: null, schema: null, annee: "", statuts: [], site: "" };
 
+  /** Icônes du menu : dessins simples au trait, de la couleur du texte. */
+  var ICONES = {
+    accueil: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    actualites:
+      '<rect x="3" y="4" width="15" height="16" rx="1"/><path d="M18 8h3v10a2 2 0 0 1-2 2H5"/><path d="M6 8h9M6 12h9M6 16h6"/>',
+    clubs:
+      '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c.6-.3 1.3-.5 2-.5 2.8 0 4.5 2.2 4.5 5"/>',
+    merch: '<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3"/><path d="M8 3c.5 2 2 3 4 3s3.5-1 4-3"/>',
+    adherents: '<circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+    tresorerie: '<path d="M18 6.5A7 7 0 1 0 18 17.5"/><path d="M3 10h10M3 14h10"/>',
+    evenements: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    bureau:
+      '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    site: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+    guide: '<path d="M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h14v-4"/>',
+    helloasso: '<path d="M12 20s-8-4.5-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 10-8 10z"/>',
+    acces: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M18 5l2 2"/>',
+    reglages:
+      '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    etat: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
+  };
+  function icone(nom) {
+    return (
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      ICONES[nom] +
+      "</svg>"
+    );
+  }
+
   var MODULES = [
-    ["accueil", "Accueil", "⌂"],
-    ["merch", "Pulls et T-shirts", "◈"],
-    ["tresorerie", "Trésorerie", "€"],
-    ["adherents", "Adhérents", "◉"],
-    ["evenements", "Événements", "★"],
-    ["clubs", "Clubs et pôles", "♣"],
-    ["actualites", "Actualités et agenda", "✎"],
-    ["bureau", "Bureau", "▤"],
-    ["guide", "Guide", "?"],
-    ["site", "Édition du site", "◧"],
-    ["helloasso", "HelloAsso", "♥"],
-    ["acces", "Accès", "⚿"],
-    ["reglages", "Réglages", "⚙"]
+    ["accueil", "Accueil", icone("accueil")],
+    ["actualites", "Actualités et agenda", icone("actualites")],
+    ["clubs", "Clubs et pôles", icone("clubs")],
+    ["merch", "Pulls et T-shirts", icone("merch")],
+    ["adherents", "Adhérents", icone("adherents")],
+    ["tresorerie", "Trésorerie", icone("tresorerie")],
+    ["evenements", "Événements", icone("evenements")],
+    ["bureau", "Bureau", icone("bureau")],
+    ["site", "Édition du site", icone("site")],
+    ["guide", "Guide", icone("guide")],
+    ["helloasso", "HelloAsso", icone("helloasso")],
+    ["acces", "Accès", icone("acces")],
+    ["reglages", "Réglages", icone("reglages")]
   ];
 
   /** Rangés à part, en bas du menu : on y va rarement. */
@@ -198,6 +227,7 @@
     "merch-suggestions",
     "merch-stats",
     "merch-produits",
+    "merch-corriger",
     "codes-promo",
     "evenements",
     "clubs",
@@ -346,8 +376,8 @@
   function ecranConnexion(info) {
     app.innerHTML =
       '<main class="connexion"><div class="connexion__boite">' +
-      '<img src="/assets/img/logo-bleu.png" alt="MDL Louis-le-Grand" class="connexion__logo">' +
-      '<h1 class="crochets">Espace élus</h1>' +
+      '<div class="connexion__tete"><img src="/assets/img/logo-bleu.png" alt="MDL Louis-le-Grand" class="connexion__logo">' +
+      '<h1 class="crochets">Espace élus</h1></div>' +
       (info ? '<p class="note">' + esc(info) + "</p>" : "") +
       '<form id="f-mail" class="pile"><label>Ton adresse mail<input type="email" name="email" autocomplete="email" required></label>' +
       '<button class="bouton">Recevoir un code</button></form>' +
@@ -474,7 +504,7 @@
         x[0] +
         '" data-module="' +
         x[0] +
-        '"><span aria-hidden="true">' +
+        '"><span class="nav__icone">' +
         x[2] +
         "</span> " +
         esc(x[1]) +
@@ -484,7 +514,7 @@
     var admin = visibles.filter(function (x) {
       return ADMINISTRATION.indexOf(x[0]) >= 0;
     });
-    if (m.role === "admin") admin.push(["etat", "État de l’Espace élus", "♺"]);
+    if (m.role === "admin") admin.push(["etat", "État de l’Espace élus", icone("etat")]);
     var liens =
       visibles
         .filter(function (x) {
@@ -704,16 +734,13 @@
     var long = points.reduce(function (m, p) {
       return Math.max(m, String(p.x).length);
     }, 1);
-    var pas = Math.max(points.length > 14 ? 44 : 56, long * 7.5 + 12);
-    var barre = Math.min(44, pas - 14);
+    // Le graphique prend toute la largeur : au moins 760 unités, réparties entre les barres.
+    var pas = Math.max(points.length > 14 ? 44 : 56, long * 7.5 + 12, 760 / points.length);
+    var barre = Math.min(56, Math.max(24, pas * 0.45));
     var h = 150;
     var largeur = Math.round(points.length * pas);
     return (
-      '<div class="graphique-cadre"><svg class="graphique" width="' +
-      largeur +
-      '" height="' +
-      (h + 40) +
-      '" viewBox="0 0 ' +
+      '<div class="graphique-cadre"><svg class="graphique" width="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 ' +
       largeur +
       " " +
       (h + 40) +
@@ -808,19 +835,27 @@
       );
     }
     if (c.type === "long" || c.grand) entree = "<textarea" + attr + ' rows="5">' + esc(val) + "</textarea>";
-    else if (c.choix && c.choix.length)
+    else if (c.choix && c.choix.length) {
+      // Un choix est soit un texte, soit [valeur enregistrée, texte affiché].
+      var paires = c.choix.map(function (x) {
+        return Array.isArray(x) ? x : [x, x];
+      });
+      var connu = paires.some(function (x) {
+        return String(x[0]) === val || String(x[1]) === val;
+      });
       entree =
         "<select" +
         attr +
         '><option value=""></option>' +
-        c.choix
+        paires
           .map(function (x) {
-            return "<option" + (x === val ? " selected" : "") + ">" + esc(x) + "</option>";
+            var choisi = String(x[0]) === val || String(x[1]) === val;
+            return '<option value="' + esc(x[0]) + '"' + (choisi ? " selected" : "") + ">" + esc(x[1]) + "</option>";
           })
           .join("") +
-        (val && c.choix.indexOf(val) < 0 ? "<option selected>" + esc(val) + "</option>" : "") +
+        (val && !connu ? '<option value="' + esc(val) + '" selected>' + esc(val) + "</option>" : "") +
         "</select>";
-    else {
+    } else {
       var type =
         {
           date: "date",
@@ -919,7 +954,7 @@
       (!nouvelle && def.actions.indexOf("supprimer") >= 0 && !def.reglages
         ? '<button type="button" class="bouton bouton--danger" data-suppr>Supprimer</button>'
         : "") +
-      (!nouvelle ? '<button type="button" class="lien" data-histo>Versions précédentes</button>' : "") +
+      (!nouvelle ? '<button type="button" class="lien" data-histo>Historique des modifications</button>' : "") +
       '</div></form><div class="historique"></div>';
     var boite = ouvrirFenetre(html);
     brancherPhotos(boite);
@@ -968,7 +1003,7 @@
         api("historique", { onglet: def.cle, ref: ligne[def.principal] })
           .then(function (r) {
             $(".historique", boite).innerHTML = r.versions.length
-              ? '<h3>Versions précédentes</h3><ul class="liste">' +
+              ? '<h3>Historique des modifications</h3><ul class="liste">' +
                 r.versions
                   .map(function (x) {
                     return (
@@ -1345,8 +1380,14 @@
             : [],
           { titre: g.titre + " " + a.annee }
         ) +
-        (a.autres ? '<p class="petit">Dont ' + a.autres + " enregistrée(s) à une autre période.</p>" : "") +
-        (avant && avant.total ? '<p class="petit">Année d’avant : ' + avant.total + " adhésions.</p>" : "");
+        '<p class="petit centre">' +
+        [
+          a.autres ? "Dont " + a.autres + " enregistrée(s) à une autre période" : "",
+          avant && avant.total ? "Année d’avant : " + avant.total + " adhésions" : ""
+        ]
+          .filter(Boolean)
+          .join(" · ") +
+        "</p>";
       $("#annee-avant", zone).addEventListener("click", function () {
         i--;
         montrer();
@@ -1444,8 +1485,9 @@
   }
 
   var ONGLETS_PULLS = [
-    ["merch", "Commandes groupées"],
+    ["merch", "Classes et clubs"],
     ["merch/rattacher", "À rattacher"],
+    ["merch/corriger", "À corriger"],
     ["merch/encaissements", "Encaissements"],
     ["merch/stats", "Statistiques"],
     ["merch/produits", "Produits et logos"],
@@ -1456,10 +1498,10 @@
   /** Le même menu sur toutes les pages des pulls, avec ce qui attend (à rattacher, à encaisser). */
   function ongletsPulls(actif, connus) {
     compteurs = connus ? Object.assign({}, compteurs, connus) : compteurs;
-    if (voit("nominatif") && (!compteurs || compteurs.encaissements === undefined || compteurs.rattacher === undefined))
+    if (voit("nominatif") && (!compteurs || compteurs.encaissements === undefined || compteurs.corriger === undefined))
       appel("merch", {}, true)
         .then(function (r) {
-          compteurs = Object.assign({}, compteurs, { rattacher: r.aRattacher || 0, encaissements: r.aEncaisser || 0 });
+          compteurs = Object.assign({}, compteurs, compteursDe(r));
           $$("[data-compte]").forEach(function (x) {
             x.innerHTML = badge(compteurs[x.getAttribute("data-compte")]);
           });
@@ -1469,11 +1511,11 @@
       '<nav class="onglets">' +
       ONGLETS_PULLS.filter(function (x) {
         if (x[0] === "merch/codes") return voit("boursier");
-        return ["merch/rattacher", "merch/encaissements"].indexOf(x[0]) < 0 || voit("nominatif");
+        return ["merch/rattacher", "merch/encaissements", "merch/corriger"].indexOf(x[0]) < 0 || voit("nominatif");
       })
         .map(function (x) {
           var cle = x[0].split("/")[1];
-          var compte = cle === "rattacher" || cle === "encaissements";
+          var compte = ["rattacher", "encaissements", "corriger", "codes"].indexOf(cle) >= 0;
           return (
             '<a href="#/' +
             x[0] +
@@ -1488,6 +1530,14 @@
         .join("") +
       "</nav>"
     );
+  }
+  function compteursDe(r) {
+    return {
+      rattacher: r.aRattacher || 0,
+      encaissements: r.aEncaisser || 0,
+      corriger: r.aCorriger || 0,
+      codes: r.codesTrop || 0
+    };
   }
   function badge(n) {
     return n ? ' <span class="badge" title="En attente">' + esc(n) + "</span>" : "";
@@ -1581,6 +1631,7 @@
     if (p[0] === "stats") return pageStatsMerch(p[1]);
     if (p[0] === "produits") return pageProduits();
     if (p[0] === "codes") return pageCodes();
+    if (p[0] === "corriger") return pageCorriger();
     if (p[0] && p[1] === "compter") return pageComptage(p[0]);
     if (p[0]) return pageGroupe(p[0]);
     var demande = {};
@@ -1593,7 +1644,7 @@
           (corriger
             ? '<button class="bouton bouton--clair" id="regrouper">Ranger les nouveaux achats</button> <button class="bouton bouton--clair" id="reunir">Réunir des commandes</button> '
             : "") +
-          (peut("merch", "creer") ? '<button class="bouton" id="nouveau-groupe">+ Commande groupée</button>' : "");
+          (peut("merch", "creer") ? '<button class="bouton" id="nouveau-groupe">+ Classe ou club</button>' : "");
         var niveaux = r.niveaux.filter(function (n) {
           return r.groupes.some(function (g) {
             return (g.niveau || "Autres") === n;
@@ -1601,7 +1652,7 @@
         });
         var v = vue(
           titre(four ? "Vos commandes" : "Pulls et T-shirts", actions) +
-            (four ? "" : ongletsPulls("merch", { rattacher: r.aRattacher || 0, encaissements: r.aEncaisser || 0 })) +
+            (four ? "" : ongletsPulls("merch", compteursDe(r))) +
             '<div class="barre">' +
             choixAnnee("annee-pulls", r.annees, r.annee) +
             (four
@@ -1615,7 +1666,7 @@
                 return '<option value="' + esc(s) + '">' + esc(nomEtape(s)) + "</option>";
               })
               .join("") +
-            '<option value="retard">En retard</option><option value="argent">Paiement à encaisser</option></select>' +
+            '<option value="retard">En retard</option><option value="argent">Paiement à encaisser</option><option value="adhesion">Adhésion manquante</option><option value="corriger">À corriger</option></select>' +
             ' <select id="tri-pulls" aria-label="Trier">' +
             Object.keys(TRIS)
               .map(function (k) {
@@ -1625,7 +1676,7 @@
               })
               .join("") +
             "</select>" +
-            ' <input type="search" id="q-groupe" placeholder="Classe ou club" aria-label="Rechercher une commande groupée"></div>' +
+            ' <input type="search" id="q-groupe" placeholder="Classe ou club" aria-label="Rechercher une classe ou un club"></div>' +
             '<div class="selection" id="selection" hidden><strong id="selection-n"></strong><span class="boutons"><button class="bouton" id="selection-ok">Réunir</button><button class="bouton bouton--clair" id="selection-non">Annuler</button></span></div>' +
             '<div id="listes"></div>'
         );
@@ -1636,13 +1687,22 @@
           var visibles = r.groupes
             .filter(function (g) {
               return (
-                (!s || (s === "retard" ? g.retarde : s === "argent" ? g.aEncaisser : g.statut === s)) &&
+                (!s ||
+                  (s === "retard"
+                    ? g.retarde
+                    : s === "argent"
+                      ? g.aEncaisser
+                      : s === "adhesion"
+                        ? g.sansAdhesion
+                        : s === "corriger"
+                          ? g.aCorriger
+                          : g.statut === s)) &&
                 (!n || (g.niveau || "Autres") === n) &&
                 (!q || [g.nom, g.cible, g.couleur, g.modeles].join(" ").toLowerCase().indexOf(q) >= 0)
               );
             })
             .sort(function (a, b) {
-              return TRIS[triPulls][1](a, b) || a.nom.localeCompare(b.nom, "fr", { numeric: true });
+              return TRIS[triPulls][1](a, b) || nom(a, b);
             });
           var cartes = function (liste) {
             return (
@@ -1691,29 +1751,112 @@
           anneePulls = this.value;
           ROUTES.merch([]);
         });
-        var re = $("#regrouper");
-        if (re)
-          re.addEventListener("click", function () {
-            api("merch-regrouper")
-              .then(function (x) {
-                message(
-                  x.rattaches +
-                    " article(s) rangé(s), " +
-                    x.crees +
-                    " commande(s) groupée(s) créée(s)" +
-                    (x.restants ? ", " + x.restants + " à rattacher à la main." : "."),
-                  "ok"
-                );
-                ROUTES.merch([]);
-              })
-              .catch(echec);
-          });
-        var b = $("#nouveau-groupe");
-        if (b) b.addEventListener("click", formulaireGroupe);
+        brancherRanger(v, function () {
+          ROUTES.merch([]);
+        });
         if (corriger) brancherReunion(v, r.groupes);
       })
       .catch(echec);
   };
+
+  /** « Ranger les nouveaux achats » et « + Classe ou club », sur la liste et dans « À rattacher ». */
+  function boutonsRanger() {
+    return (
+      (peut("merch", "modifier") && voit("nominatif")
+        ? '<button class="bouton bouton--clair" id="regrouper">Ranger les nouveaux achats</button> '
+        : "") + (peut("merch", "creer") ? '<button class="bouton" id="nouveau-groupe">+ Classe ou club</button>' : "")
+    );
+  }
+  function brancherRanger(v, apres) {
+    var re = $("#regrouper", v);
+    if (re)
+      re.addEventListener("click", function () {
+        api("merch-regrouper")
+          .then(function (x) {
+            message(
+              x.rattaches +
+                " article(s) rangé(s), " +
+                x.crees +
+                " classe(s) ou club(s) créé(s)" +
+                (x.restants ? ", " + x.restants + " à rattacher à la main." : "."),
+              "ok"
+            );
+            compteurs = null;
+            apres();
+          })
+          .catch(echec);
+      });
+    var b = $("#nouveau-groupe", v);
+    if (b) b.addEventListener("click", formulaireGroupe);
+  }
+
+  /** Onglet « À corriger » : informations incohérentes et articles impossibles à fabriquer, commande par commande. */
+  var anneeCorriger = "";
+  function pageCorriger() {
+    api("merch-corriger", anneeCorriger ? { annee: anneeCorriger } : {})
+      .then(function (r) {
+        var v = vue(
+          titre("Pulls et T-shirts") +
+            ongletsPulls(
+              "merch/corriger",
+              r.annee === etat.annee || !etat.annee ? { corriger: r.groupes.length } : null
+            ) +
+            '<div class="barre barre--courte">' +
+            choixAnnee("annee-corriger", r.annees, r.annee) +
+            "</div>" +
+            (r.groupes.length
+              ? '<ul class="cartes cartes--liste">' +
+                r.groupes
+                  .map(function (g) {
+                    return (
+                      '<li class="bloc"><h2><a href="#/merch/' +
+                      encodeURIComponent(g.id) +
+                      '">' +
+                      esc(g.nom) +
+                      '</a> <span class="pastille">' +
+                      esc(nomEtape(g.statut)) +
+                      "</span></h2>" +
+                      (g.infos.length
+                        ? '<ul class="puces">' +
+                          g.infos
+                            .map(function (x) {
+                              return "<li>" + esc(x) + "</li>";
+                            })
+                            .join("") +
+                          "</ul>"
+                        : "") +
+                      (g.n
+                        ? "<p><strong>" +
+                          g.n +
+                          " article(s) impossible(s) à fabriquer</strong></p>" +
+                          (g.articles.length
+                            ? '<ul class="liste petit">' +
+                              g.articles
+                                .map(function (a) {
+                                  return (
+                                    "<li><span>" + esc(a.eleve) + "</span><span>" + esc(a.probleme) + "</span></li>"
+                                  );
+                                })
+                                .join("") +
+                              "</ul>"
+                            : "")
+                        : "") +
+                      '<a class="bouton bouton--clair" href="#/merch/' +
+                      encodeURIComponent(g.id) +
+                      '">Corriger</a></li>'
+                    );
+                  })
+                  .join("") +
+                "</ul>"
+              : "<p>Rien à corriger : tout correspond à la fiche du fournisseur et à HelloAsso. 👌</p>")
+        );
+        $("#annee-corriger", v).addEventListener("change", function () {
+          anneeCorriger = this.value;
+          pageCorriger();
+        });
+      })
+      .catch(echec);
+  }
 
   var NOMS_NIVEAUX = {
     "2nde": "Secondes",
@@ -1722,32 +1865,40 @@
     "Prépa 1": "Prépas, 1re année",
     "Prépa 2": "Prépas, 2e année"
   };
-  var triPulls = "etape";
+  var triPulls = "action";
+  var nom = function (a, b) {
+    return String(a.nom).localeCompare(String(b.nom), "fr", { numeric: true });
+  };
+  /** Ce qui demande une action : paiements, adhésions, corrections, retard. */
+  var urgence = function (g) {
+    return (g.aEncaisser ? 4 : 0) + (g.aCorriger ? 3 : 0) + (g.sansAdhesion ? 2 : 0) + (g.retarde ? 1 : 0);
+  };
   var TRIS = {
+    action: [
+      "Ce qui demande une action",
+      function (a, b) {
+        return urgence(b) - urgence(a);
+      }
+    ],
     etape: [
       "Par étape",
       function (a, b) {
-        return etat.statuts.indexOf(a.statut) - etat.statuts.indexOf(b.statut);
+        return etat.statuts.indexOf(b.statut) - etat.statuts.indexOf(a.statut);
       }
     ],
-    demande: [
-      "Demandées en premier",
+    recent: [
+      "Arrivées à l’étape le plus récemment",
       function (a, b) {
-        return String(a.demande_le).localeCompare(String(b.demande_le));
+        return String(b.statut_le).localeCompare(String(a.statut_le));
       }
     ],
-    ouverte: [
-      "Ouvertes en dernier",
+    ancien: [
+      "Arrivées à l’étape il y a le plus longtemps",
       function (a, b) {
-        return String(b.ouverte_le).localeCompare(String(a.ouverte_le));
+        return String(a.statut_le).localeCompare(String(b.statut_le));
       }
     ],
-    nom: [
-      "Par nom",
-      function () {
-        return 0;
-      }
-    ]
+    nom: ["Ordre alphabétique", nom]
   };
 
   /** Ce que chacun attend, en une phrase. */
@@ -1795,6 +1946,8 @@
       (g.aEncaisser
         ? '<span class="pastille pastille--alerte">' + g.aEncaisser + " paiement(s) à encaisser</span>"
         : "") +
+      (g.sansAdhesion ? '<span class="pastille pastille--alerte">' + g.sansAdhesion + " sans adhésion</span>" : "") +
+      (g.aCorriger ? '<span class="pastille pastille--alerte">À corriger</span>' : "") +
       '<span class="petit">' +
       esc(g.articles) +
       " article(s)" +
@@ -2023,28 +2176,54 @@
       .then(function (r) {
         var v = vue(
           titre("Pulls et T-shirts") +
-            ongletsPulls("merch/codes") +
+            ongletsPulls("merch/codes", {
+              codes: r.codes.filter(function (c) {
+                return c.trop;
+              }).length
+            }) +
             (r.codes.length
               ? '<ul class="liste bloc">' +
                 r.codes
                   .map(function (c, i) {
                     return (
                       '<li class="' +
-                      (c.famille ? "" : "ligne--attente") +
+                      (c.trop ? "ligne--alerte" : c.famille ? "" : "ligne--attente") +
                       '"><span><strong>' +
                       esc(c.code) +
-                      '</strong><br><span class="petit">' +
-                      (c.n ? c.n + " achat(s) cette année" : "pas utilisé cette année") +
+                      "</strong>" +
+                      (c.trop
+                        ? ' <span class="pastille pastille--alerte">utilisé ' +
+                          c.total +
+                          " fois (" +
+                          r.max +
+                          " au plus)</span>"
+                        : "") +
+                      '<br><span class="petit">' +
+                      (c.n ? c.n + " article(s) cette année" : "pas utilisé cette année") +
                       (c.eleve ? " · " + esc(c.eleve) : "") +
-                      '</span></span><select data-choix-groupe="' +
-                      i +
-                      '" aria-label="Famille du code ' +
-                      esc(c.code) +
-                      '" class="select-court"' +
-                      (peut("merch", "modifier") ? "" : " disabled") +
-                      ">" +
-                      optionsDe(r.familles, c.famille, "À classer") +
-                      "</select></li>"
+                      "</span>" +
+                      (c.trop
+                        ? '<ul class="puces petit">' +
+                          c.utilisations
+                            .map(function (u) {
+                              return "<li>" + date(u[0]) + " · " + esc(u[1]) + " · " + esc(u[2]) + "</li>";
+                            })
+                            .join("") +
+                          "</ul>"
+                        : "") +
+                      "</span>" +
+                      (c.auto
+                        ? '<span class="petit">' + esc(c.famille) + " (classé tout seul)</span>"
+                        : '<select data-choix-groupe="' +
+                          i +
+                          '" aria-label="Famille du code ' +
+                          esc(c.code) +
+                          '" class="select-court"' +
+                          (peut("merch", "modifier") ? "" : " disabled") +
+                          ">" +
+                          optionsDe(r.familles, c.famille, "À classer") +
+                          "</select>") +
+                      "</li>"
                     );
                   })
                   .join("") +
@@ -2365,22 +2544,41 @@
     var lignes = [
       nominatif && ["Liste à vérifier", trouver(["Liste à vérifier"]), "liste"],
       ["Récapitulatif de la commande", trouver(["Récapitulatif", "Tableau des quantités"]), "tableau"],
-      ["Visuel du fournisseur", visuelActuel(r), ""],
+      [
+        "Visuel du fournisseur",
+        visuelActuel(r),
+        "",
+        ["visuel-ajout", "image/png,image/jpeg,image/webp,application/pdf"]
+      ],
       ["Feuille de comptage", trouver(["Vérification du colis"]), "comptage"],
       nominatif && ["Liste de distribution", trouver(["Liste de distribution"]), "distribution"],
-      voit("compta") && ["Facture", facture, ""]
+      voit("compta") && ["Facture", facture, "", ["facture-ajout", "application/pdf"]]
     ].filter(Boolean);
     return (
       '<section class="bloc"><h2>Documents</h2><ul class="liste documents">' +
       lignes
         .map(function (x) {
           var f = x[1];
+          var depot = x[3];
           return (
             "<li><span><strong>" +
             x[0] +
             '</strong><br><span class="petit">' +
-            (f ? "✓ Dans le Drive depuis le " + date(String(f.date).slice(0, 10)) : "Pas encore dans le Drive") +
+            (f
+              ? "✓ Dans le Drive depuis le " + date(String(f.date).slice(0, 10))
+              : depot
+                ? "Pas encore déposé par le fournisseur"
+                : "Pas encore dans le Drive") +
             '</span></span><span class="boutons">' +
+            (depot && modifier
+              ? '<label class="bouton bouton--clair">' +
+                (f ? "Remplacer" : "Déposer") +
+                '<input type="file" class="fichier-cache" id="' +
+                depot[0] +
+                '" accept="' +
+                depot[1] +
+                '"></label>'
+              : "") +
             (x[2] ? '<button class="bouton bouton--clair" data-doc="' + x[2] + '">Ouvrir</button>' : "") +
             (f && !x[2]
               ? '<button class="bouton bouton--clair" data-ouvrir="' + esc(f.id) + '">Télécharger</button>'
@@ -2400,9 +2598,6 @@
           '">Suivre</a>'
         : "") +
       "</li></ul>" +
-      (voit("compta") && modifier && !facture
-        ? champFichier("facture-ajout", "application/pdf", "Ajouter une facture reçue autrement (PDF)")
-        : "") +
       listeFichiers(r.fichiers) +
       "</section>"
     );
@@ -2708,10 +2903,7 @@
             ? '<button class="bouton" id="visuel-oui">Valider le visuel</button><button class="bouton bouton--clair" id="visuel-non">Demander une correction</button>'
             : "") +
           "</div>"
-        : '<p class="note">Le fournisseur dépose son visuel dans son espace : tu reçois alors un mail. Tu l’as reçu autrement ? Ajoute-le ici.</p>' +
-          (modifier
-            ? champFichier("visuel-ajout", "image/png,image/jpeg,image/webp,application/pdf", "Ajouter un visuel")
-            : "")) +
+        : '<p class="note">Pas encore déposé par le fournisseur : tu recevras un mail. Tu l’as reçu autrement ? Dépose-le dans « Documents ».</p>') +
       "</section>"
     );
   }
@@ -3024,13 +3216,9 @@
             (a.adherent ? "" : ' <span class="pastille pastille--alerte">pas adhérent</span>') +
             (modifier
               ? '<span class="distribution__actions">' +
-                (a.adherent && !a.lie
+                (a.adherent
                   ? ""
-                  : '<button class="lien petit" data-adherent="' +
-                    a._ligne +
-                    '">' +
-                    (a.lie ? "relié à une adhésion" : "relier à une adhésion") +
-                    "</button>") +
+                  : '<button class="lien petit" data-adherent="' + a._ligne + '">relier à une adhésion</button>') +
                 '<button class="lien petit" data-corriger="' +
                 a._ligne +
                 '">corriger la taille</button></span>'
@@ -3417,9 +3605,19 @@
         choix("taille", "Taille", possible.tailles, a.taille) +
         choix("coupe", "Coupe", possible.coupes, a.vue || "Unisexe") +
         choix("modele", "Logo", ["Avec logo", "Sans logo"], a.modele) +
+        (a.lie
+          ? '<p class="petit">Commande reliée à la main à une adhésion. <button type="button" class="lien" id="changer-lien">Changer ou retirer ce lien</button></p>'
+          : "") +
         '<p class="note">HelloAsso ne change pas : la correction vaut pour l’Espace élus et l’espace de l’élève.</p>' +
         '<div class="actions"><button class="bouton">Enregistrer</button></div></form>'
     );
+    var changer = $("#changer-lien", boite);
+    if (changer)
+      changer.addEventListener("click", function () {
+        relierAdhesion(a, g, function () {
+          pageGroupe(g.id);
+        });
+      });
     $("form", boite).addEventListener("submit", function (ev) {
       ev.preventDefault();
       var f = ev.target;
@@ -4229,13 +4427,13 @@
           return (
             "<select " +
             attribut +
-            ' aria-label="Commande groupée"><option value="">Choisir…</option>' +
+            ' aria-label="Classe ou club"><option value="">Choisir…</option>' +
             optionsGroupes(groupes, choisi) +
             "</select>"
           );
         };
         var v = vue(
-          titre("Pulls et T-shirts") +
+          titre("Pulls et T-shirts", boutonsRanger()) +
             ongletsPulls("merch/rattacher", { rattacher: r.articles.length }) +
             (produits.length
               ? '<ul class="liste bloc" id="a-rattacher">' +
@@ -4271,6 +4469,7 @@
                 '</ul><button class="bouton" id="rattacher">Enregistrer</button>'
               : "<p>Tout est rattaché. 👌</p>")
         );
+        brancherRanger(v, pageRattacher);
         var b = $("#rattacher", v);
         if (!b) return;
         b.addEventListener("click", function () {
@@ -4322,13 +4521,12 @@
           return p.resultat !== undefined ? euros(p.resultat) : "–";
         };
         var avis = [
-          r.attendu
-            ? euros(r.attendu) + " restent à encaisser en espèces ou par chèque : ils sont déjà comptés ici."
-            : "",
           r.aClasser && voit("boursier")
             ? r.aClasser + " achat(s) avec un code promo pas encore classé : le résultat peut changer."
             : "",
-          r.sansPrix ? r.sansPrix + " article(s) pas comptés dans le résultat : leur coût n’est pas connu." : ""
+          r.sansPrix
+            ? r.sansPrix + " T-shirt(s) comptés sans gain ni perte : indique leur coût dans « Produits et logos »."
+            : ""
         ].filter(Boolean);
         var v = vue(
           titre("Pulls et T-shirts") +
@@ -4338,10 +4536,30 @@
             "</div>" +
             '<section class="chiffres">' +
             chiffre(r.articles, "articles vendus") +
-            chiffre(euros(r.montant), "encaissés en ligne") +
+            chiffre(euros(r.encaisse + r.attendu), "encaissés") +
             chiffre(euros(r.cout), "pour le fournisseur") +
             chiffre(euros(r.resultat), "de résultat pour la MDL") +
             "</section>" +
+            '<section class="bloc calcul"><h2>Le calcul</h2><dl class="infos">' +
+            "<dt>Encaissé en ligne</dt><dd>" +
+            euros(r.montant) +
+            "</dd>" +
+            (r.encaisse - r.montant
+              ? "<dt>Espèces et chèques reçus</dt><dd>+ " + euros(r.encaisse - r.montant) + "</dd>"
+              : "") +
+            (r.attendu ? "<dt>Espèces et chèques à encaisser</dt><dd>+ " + euros(r.attendu) + "</dd>" : "") +
+            "<dt>À payer au fournisseur</dt><dd>− " +
+            euros(r.cout) +
+            "</dd><dt><strong>Résultat pour la MDL</strong></dt><dd><strong>" +
+            euros(r.resultat) +
+            "</strong></dd></dl>" +
+            '<p class="note">Soit ' +
+            r.pulls +
+            " pull(s) × " +
+            euros(1) +
+            (r.reductions ? " − " + euros(r.reductions) + " de réductions payées par la MDL (boursiers)" : "") +
+            (r.tshirts ? (r.tshirts > 0 ? " + " : " − ") + euros(Math.abs(r.tshirts)) + " sur les T-shirts" : "") +
+            ".</p></section>" +
             (avis.length ? '<p class="note">' + avis.map(esc).join("<br>") + "</p>" : "") +
             '<section class="bloc"><h2>Par niveau</h2>' +
             barres(r.articles ? r.niveaux : [], { titre: "Articles par niveau" }) +
@@ -4459,6 +4677,43 @@
         })
         .catch(echec);
     });
+  }
+
+  /** Le bordereau imprimé part aussi en PDF dans le Drive de la MDL. */
+  function rangerBordereauPdf(x) {
+    window.MDL_DOCUMENTS.creer({
+      titre: "Bordereau de remise de chèques",
+      sousTitre: "Maison des Lycéens · Louis-le-Grand · " + new Date().toLocaleDateString("fr-FR"),
+      blocs: [
+        {
+          table: {
+            colonnes: [
+              { titre: "N°", large: 1.4 },
+              { titre: "Banque", large: 1.6 },
+              { titre: "Objet", large: 3 },
+              { titre: "Montant", centre: true, large: 1.2 }
+            ],
+            lignes: x.cheques.map(function (c) {
+              return [c.numero || "–", c.banque || "–", c.objet || "", euros(c.montant)];
+            })
+          }
+        },
+        { texte: x.cheques.length + " chèque(s) · total " + euros(x.total), gras: true }
+      ],
+      pied: "Maison des Lycéens · Louis-le-Grand · mdl.llg.contact@gmail.com"
+    })
+      .then(function (d) {
+        return lireLocal(new File([d.pdf], "bordereau.pdf", { type: "application/pdf" }));
+      })
+      .then(function (donnees) {
+        return appel("bordereau-ranger", { donnees: donnees }, true);
+      })
+      .then(function () {
+        message("Bordereau rangé dans le Drive (Pulls et T-shirts › Bordereaux de remise de chèques).", "ok");
+      })
+      .catch(function (e) {
+        message("Le bordereau n’a pas pu être rangé dans le Drive : " + e.message, "erreur");
+      });
   }
 
   function pageEncaissements() {
@@ -4615,6 +4870,7 @@
                     euros(x.total) +
                     "</strong></p>"
                 );
+                rangerBordereauPdf(x);
                 if (
                   peut("merch", "valider") &&
                   window.confirm("Marquer ces " + x.cheques.length + " chèques comme remis en banque ?")
@@ -4840,16 +5096,45 @@
   /* ================================================================== Adhérents */
 
   /** Le même menu sur toutes les pages des adhérents. */
+  var comptesAdh = null;
+  /** Menu des adhérents, avec un compteur rouge sur ce qui attend (à vérifier, achats sans adhérent). */
   function ongletsAdherents(actif, n) {
     if (!voit("nominatif")) return "";
-    return onglets(
+    if (n) comptesAdh = Object.assign({}, comptesAdh, n.annee && n.annee !== etat.annee ? {} : n);
+    if (!comptesAdh || comptesAdh.aVerifier === undefined || comptesAdh.aRelier === undefined)
+      appel("adherents", {}, true)
+        .then(function (r) {
+          comptesAdh = Object.assign({}, comptesAdh, { aVerifier: r.aVerifier || 0, aRelier: r.aRelier || 0 });
+          $$("[data-compte-adh]").forEach(function (x) {
+            x.innerHTML = badge(comptesAdh[x.getAttribute("data-compte-adh")]);
+          });
+        })
+        .catch(function () {});
+    var compte = function (cle) {
+      return '<span data-compte-adh="' + cle + '">' + badge(comptesAdh && comptesAdh[cle]) + "</span>";
+    };
+    return (
+      '<nav class="onglets">' +
       [
-        ["adherents", "Adhérents"],
-        ["adherents/verifier", "À vérifier" + (n && n.aVerifier ? " (" + n.aVerifier + ")" : "")],
-        ["adherents/relier", "Achats à relier" + (n && n.aRelier ? " (" + n.aRelier + ")" : "")],
-        ["adherents/liste", "Liste de l’administration"]
-      ],
-      actif
+        ["adherents", "Adhérents", ""],
+        ["adherents/verifier", "À vérifier", "aVerifier"],
+        ["adherents/relier", "Achats sans adhérent", "aRelier"],
+        ["adherents/liste", "Liste de l’administration", ""]
+      ]
+        .map(function (x) {
+          return (
+            '<a href="#/' +
+            x[0] +
+            '"' +
+            (x[0] === actif ? ' aria-current="page"' : "") +
+            ">" +
+            esc(x[1]) +
+            (x[2] ? compte(x[2]) : "") +
+            "</a>"
+          );
+        })
+        .join("") +
+      "</nav>"
     );
   }
 
@@ -4860,7 +5145,10 @@
       titre("Adhérents") +
         ongletsAdherents("adherents/liste") +
         (importer
-          ? '<section class="bloc"><h2>Importer la liste du lycée</h2><p>Choisis le fichier Excel (.xlsx) ou CSV de l’administration. Il doit avoir une ligne de titres avec <strong>Nom</strong>, <strong>Prénom</strong> et <strong>Classe</strong> (ou Division) ; les autres colonnes sont ignorées.</p>' +
+          ? '<section class="bloc"><h2>Importer une liste du lycée</h2><p>Choisis le fichier Excel (.xlsx) ou CSV de l’administration. Il doit avoir une ligne de titres avec <strong>Nom</strong>, <strong>Prénom</strong> et <strong>Classe</strong> (ou Division) ; les autres colonnes sont ignorées.</p>' +
+            '<div class="champ"><label>Année de la liste<select id="liste-annee">' +
+            optionsDe([etat.annee].concat(anneesPassees(etat.annee, 8)), etat.annee) +
+            "</select></label><small>Une liste d’une année passée ne remplace pas la liste actuelle : elle complète la classe des adhérents de cette année-là.</small></div>" +
             champFichier("liste-fichier", ".xlsx,.csv,.txt,.tsv", "Fichier de la liste") +
             '<p class="note">Un aperçu s’affiche avant de remplacer la liste. Elle reste dans le Sheet privé.</p></section>'
           : "") +
@@ -4879,8 +5167,9 @@
       window.MDL_TABLEUR.lire(f)
         .then(function (valeurs) {
           message("Lecture de la liste…");
-          return api("liste-importer", { valeurs: valeurs }).then(function (a) {
-            apercuListe(a, valeurs);
+          var annee = $("#liste-annee", v).value;
+          return api("liste-importer", { valeurs: valeurs, annee: annee }).then(function (a) {
+            apercuListe(a, valeurs, annee);
           });
         })
         .catch(echec)
@@ -4891,7 +5180,45 @@
     });
   }
 
-  function apercuListe(a, valeurs) {
+  function anneesPassees(annee, n) {
+    var debut = Number(String(annee).slice(0, 4));
+    var res = [];
+    for (var i = 1; i <= n; i++) res.push(debut - i + "-" + (debut - i + 1));
+    return res;
+  }
+
+  function apercuListe(a, valeurs, annee) {
+    if (a.passee) {
+      var b = ouvrirFenetre(
+        "<h2>Liste " +
+          esc(annee) +
+          " : " +
+          a.total +
+          " élèves</h2><p>" +
+          a.retrouves +
+          " adhérent(s) " +
+          esc(annee) +
+          " retrouvé(s) dans cette liste, dont " +
+          a.completes +
+          " dont la classe sera ajoutée ou vérifiée. La liste actuelle ne change pas.</p>" +
+          (a.inconnues.length
+            ? '<p class="alerte alerte--moyenne">Classes non reconnues : ' + esc(a.inconnues.join(", ")) + "</p>"
+            : "") +
+          '<form class="pile"><div class="actions"><button class="bouton">Compléter les adhérents ' +
+          esc(annee) +
+          "</button></div></form>"
+      );
+      $("form", b).addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        api("liste-importer", { valeurs: valeurs, annee: annee, confirmer: true })
+          .then(function (x) {
+            fermerFenetre();
+            message(x.completes + " adhérent(s) " + annee + " complété(s) avec leur classe.", "ok", 8000);
+          })
+          .catch(echec);
+      });
+      return;
+    }
     var boite = ouvrirFenetre(
       "<h2>" +
         a.total +
@@ -5188,7 +5515,13 @@
               "</div>" +
               '<section class="chiffres"><div class="chiffre"><span class="chiffre__valeur">' +
               r.total +
-              "</span><span>adhérents</span></div>" +
+              "</span><span>adhérents</span>" +
+              (r.doublons
+                ? '<span class="petit">et ' +
+                  r.doublons +
+                  " adhésion(s) payée(s) en double, comptée(s) dans l’argent</span>"
+                : "") +
+              "</div>" +
               (r.taux !== null
                 ? '<div class="chiffre"><span class="chiffre__valeur">' +
                   r.taux +

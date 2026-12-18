@@ -3797,7 +3797,9 @@
       .filter(function (c) {
         return c.type === "pole";
       })
-      .sort(parOrdre);
+      .sort(function (a, b) {
+        return a.nom.localeCompare(b.nom, "fr");
+      });
     return (
       tete({
         titre: "Les clubs",
