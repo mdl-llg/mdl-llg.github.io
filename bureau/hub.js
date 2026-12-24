@@ -574,6 +574,8 @@
     modifsEnAttente = false;
     var v = $("#vue");
     v.innerHTML = html;
+    var h1 = $("h1", v);
+    document.title = (h1 ? h1.textContent.trim() + " · " : "") + "Espace élus · MDL Louis-le-Grand";
     v.focus({ preventScroll: true });
     window.scrollTo(0, garderPlace >= 0 ? garderPlace : 0);
     garderPlace = -1;
@@ -641,16 +643,34 @@
 
   /* ------------------------------------------------------------------ fenêtre (formulaires) */
 
+  var avantFenetre = null;
+  var saisieFenetre = false;
+  fenetre.addEventListener("input", function (e) {
+    if (e.target.form && e.target.name) saisieFenetre = true;
+  });
+  /** × , fond gris ou Échap : jamais de texte perdu sans prévenir. */
+  function quitterFenetre() {
+    if (saisieFenetre && !window.confirm("Fermer sans enregistrer ? Ce que tu as écrit sera perdu.")) return;
+    fermerFenetre();
+  }
   function ouvrirFenetre(html) {
+    if (fenetre.hidden) avantFenetre = document.activeElement;
+    saisieFenetre = false;
     fenetre.innerHTML =
       '<div class="fenetre__fond" data-fermer></div><div class="fenetre__boite" role="dialog" aria-modal="true">' +
       '<button class="fenetre__fermer" data-fermer aria-label="Fermer">×</button>' +
       html +
       "</div>";
     fenetre.hidden = false;
+    app.inert = true; // le clavier reste dans la fenêtre
+    var t = $("h2", fenetre);
+    if (t) {
+      t.id = t.id || "titre-fenetre";
+      $(".fenetre__boite", fenetre).setAttribute("aria-labelledby", t.id);
+    }
     document.body.classList.add("sans-defilement");
     $$("[data-fermer]", fenetre).forEach(function (b) {
-      b.addEventListener("click", fermerFenetre);
+      b.addEventListener("click", quitterFenetre);
     });
     var champ = $("input, select, textarea", fenetre);
     if (champ) champ.focus();
@@ -659,10 +679,14 @@
   function fermerFenetre() {
     fenetre.hidden = true;
     fenetre.innerHTML = "";
+    saisieFenetre = false;
+    app.inert = false;
+    if (avantFenetre && document.contains(avantFenetre)) avantFenetre.focus();
+    avantFenetre = null;
     document.body.classList.remove("sans-defilement");
   }
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !fenetre.hidden) fermerFenetre();
+    if (e.key === "Escape" && !fenetre.hidden) quitterFenetre();
   });
 
   /* ------------------------------------------------------------------ impression et fichiers */
@@ -912,20 +936,59 @@
       f.addEventListener("change", function () {
         var fichier = f.files[0];
         if (!fichier) return;
-        if (fichier.size > 4 * 1024 * 1024) return message("Photo trop lourde (4 Mo au plus).", "erreur");
-        var lecteur = new FileReader();
-        lecteur.onload = function () {
-          message("Envoi de la photo…");
-          api(f.getAttribute("data-action"), { type: fichier.type, nom: fichier.name, donnees: lecteur.result })
-            .then(function (r) {
-              document.getElementById(f.getAttribute("data-pour")).value = r.url;
-              message("Photo envoyée.", "ok");
-            })
-            .catch(echec);
-        };
-        lecteur.readAsDataURL(fichier);
+        var pourLeSite = f.getAttribute("data-action") === "photo";
+        if (
+          pourLeSite &&
+          !window.confirm(
+            "Reconnaît-on quelqu’un sur cette image ?\n\nSi oui, il faut son accord écrit, et celui d’un parent s’il a moins de 18 ans.\n\nOK : personne n’est reconnaissable, ou les accords sont réunis."
+          )
+        ) {
+          f.value = "";
+          return;
+        }
+        message("Envoi de la photo…");
+        preparerPhoto(fichier)
+          .then(function (p) {
+            return api(f.getAttribute("data-action"), { type: p.type, nom: fichier.name, donnees: p.donnees });
+          })
+          .then(function (r) {
+            var cible = document.getElementById(f.getAttribute("data-pour"));
+            if (!cible) return;
+            cible.value = r.url;
+            cible.dispatchEvent(new window.Event("input", { bubbles: true }));
+            message("Photo envoyée. N’oublie pas d’enregistrer.", "ok");
+          })
+          .catch(echec);
       });
     });
+  }
+
+  /**
+   * Photo redessinée avant l'envoi : 1 600 pixels au plus (une photo de téléphone passe de 6 Mo à environ 400 Ko), et
+   * sans les informations cachées par le téléphone (lieu, date, appareil). Un petit PNG (logo, affiche) reste tel quel.
+   */
+  function preparerPhoto(fichier) {
+    if (fichier.size > 40 * 1024 * 1024) return Promise.reject(new Error("Photo trop lourde (40 Mo au plus)."));
+    if (fichier.type === "image/png" && fichier.size < 1.5 * 1024 * 1024)
+      return lireLocal(fichier).then(function (d) {
+        return { type: fichier.type, donnees: d };
+      });
+    return window.createImageBitmap(fichier, { imageOrientation: "from-image" }).then(
+      function (img) {
+        var r = Math.min(1, 1600 / Math.max(img.width, img.height));
+        var toile = document.createElement("canvas");
+        toile.width = Math.round(img.width * r);
+        toile.height = Math.round(img.height * r);
+        var ctx = toile.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, toile.width, toile.height);
+        ctx.drawImage(img, 0, 0, toile.width, toile.height);
+        return { type: "image/jpeg", donnees: toile.toDataURL("image/jpeg", 0.82) };
+      },
+      function () {
+        throw new Error("Image illisible : enregistre-la en JPEG ou en PNG, puis réessaie.");
+      }
+    );
   }
 
   /** Formulaire d'une ligne (nouvelle si ligne vide). apres() est appelé une fois enregistré. */

@@ -53,17 +53,17 @@ h3 {
 }
 .petit {
   font-size: 13px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .note {
-  color: var(--ardoise);
+  color: var(--texte-discret);
   font-size: 14px;
 }
 .chargement,
 .noscript {
   padding: 40px 20px;
   text-align: center;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 
 /* ------------------------------------------------------------ boutons et champs */
@@ -153,7 +153,7 @@ textarea {
 }
 .champ small {
   display: block;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   font-size: 13px;
   margin-top: 4px;
 }
@@ -278,7 +278,7 @@ textarea {
   display: inline-flex;
   flex: none;
   width: 22px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .nav a[aria-current="page"] .nav__icone {
   color: var(--nuit);
@@ -466,7 +466,7 @@ textarea {
 }
 .liste > li.fait label {
   text-decoration: line-through;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .en-retard,
 td.en-retard {
@@ -476,7 +476,7 @@ td.en-retard {
   opacity: 0.55;
 }
 .vide {
-  color: var(--ardoise);
+  color: var(--texte-discret);
   padding: 16px 0;
 }
 .agenda__date {
@@ -641,7 +641,7 @@ td.en-retard {
 }
 .ligne__bouton span {
   font-size: 14px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .ligne--attente,
 tr.ligne--attente td {
@@ -1062,7 +1062,7 @@ progress {
   padding-top: 12px;
   border-top: 1px solid var(--trait);
   font-size: 13px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .defile {
   display: flex;

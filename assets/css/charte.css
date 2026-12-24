@@ -36,6 +36,12 @@
   --nuit: #02205f;
   --ciel: #d6e7fb;
   --ardoise: #6884b4;
+  --texte-discret: rgba(
+    2,
+    32,
+    95,
+    0.74
+  ); /* nuit adoucie : lisible partout, l'ardoise reste pour les traits et les fonds */
   --rose: #ffddf2;
   --blanc: #ffffff;
   --nuit-2: #0a2d78;

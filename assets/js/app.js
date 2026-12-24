@@ -350,7 +350,6 @@
       history.replaceState(null, "", location.pathname + location.hash);
     }
     var cache = stockage(CLE_CACHE);
-    var frais = cache && Date.now() - cache.t < (CONFIG.CACHE_MINUTES || 10) * 60000;
     var reseau = fetch(API + "?action=content")
       .then(function (r) {
         return r.json();
@@ -360,11 +359,45 @@
         stockage(CLE_CACHE, { t: Date.now(), d: d });
         return d;
       });
+    /* Contenu déjà connu (visite précédente, sinon copie publiée avec le site) : affiché tout de suite, puis remplacé
+       dès que l'API répond s'il a changé. */
     if (cache && cache.d) {
-      if (!frais) reseau.catch(function () {});
+      reseau.then(rafraichir).catch(function () {});
       return Promise.resolve(cache.d);
     }
-    return reseau;
+    if (!document.querySelector('meta[name="mdl-copie"]')) return reseau;
+    return fetch("/contenu.json")
+      .then(function (r) {
+        return r.json();
+      })
+      .then(
+        function (d) {
+          if (!d || !d.pages) return reseau;
+          reseau.then(rafraichir).catch(function () {});
+          return d;
+        },
+        function () {
+          return reseau;
+        }
+      );
+  }
+  /** Le contenu a changé pendant la visite : la page se met à jour sans bouger, sauf si la personne écrit. */
+  function rafraichir(d) {
+    var sans = function (x) {
+      return JSON.stringify(Object.assign({}, x, { genere: "" }));
+    };
+    if (!DATA || sans(DATA) === sans(d)) return;
+    var saisie = Array.prototype.some.call(
+      document.querySelectorAll("#contenu input, #contenu textarea"),
+      function (c) {
+        return c.type !== "checkbox" && c.type !== "radio" && c.value !== c.defaultValue;
+      }
+    );
+    if (saisie || document.querySelector(".modale, .tiroir.ouvert")) return;
+    DATA = d;
+    rendreEntete();
+    if (cheminCourant() !== "/mon-espace") afficher(true);
+    else marquerActif("/mon-espace");
   }
   function publie(liste) {
     return (liste || []).filter(function (x) {
@@ -997,6 +1030,9 @@
     document.querySelector("[data-ouvrir-tiroir]").addEventListener("click", function () {
       document.getElementById("tiroir").classList.add("ouvert");
       document.body.style.overflow = "hidden";
+      this.setAttribute("aria-expanded", "true");
+      isoler(true);
+      document.querySelector("[data-fermer-tiroir]").focus();
     });
     document.querySelector("[data-fermer-tiroir]").addEventListener("click", fermerTiroir);
     var fb = document.querySelector("[data-fermer-bandeau]");
@@ -1022,10 +1058,7 @@
     var cibles = racine.querySelectorAll(
       ".section__tete, .grille > *, .dates > li, .chiffre, .principe, .bloc-texte > *, .camembert, .organigramme, .frise li, .portrait, .tuile, .carte-mdl-cvl, .etape, h2.titre-section"
     );
-    if (REDUIT || !("IntersectionObserver" in window)) {
-      compterChiffres(racine, true);
-      return;
-    }
+    if (REDUIT || !("IntersectionObserver" in window)) return;
     if (observateur) observateur.disconnect();
     observateur = new IntersectionObserver(
       function (entrees) {
@@ -1067,12 +1100,22 @@
     };
     requestAnimationFrame(pas);
   }
-  function compterChiffres() {}
 
   function fermerTiroir() {
     var t = document.getElementById("tiroir");
-    if (t) t.classList.remove("ouvert");
+    if (!t || !t.classList.contains("ouvert")) return;
+    t.classList.remove("ouvert");
     document.body.style.overflow = "";
+    isoler(false);
+    var b = document.querySelector("[data-ouvrir-tiroir]");
+    b.setAttribute("aria-expanded", "false");
+    b.focus();
+  }
+  /** Tant qu'un menu ou une vidéo est ouvert par-dessus la page, le clavier et les lecteurs d'écran y restent. */
+  function isoler(oui_) {
+    document.querySelectorAll(".entete, #contenu, #bas, .bandeau-alerte").forEach(function (n) {
+      n.inert = oui_;
+    });
   }
   function marquerActif(chemin) {
     var premier = "/" + (chemin.split("/")[1] || "");
@@ -1080,9 +1123,23 @@
       var cle = r.getAttribute("data-rubrique");
       r.classList.toggle("actif", premier === "/" + cle || (cle === "aide" && premier === "/aide"));
     });
-    document.querySelectorAll("[data-raccourci]").forEach(function (a) {
-      var c = a.getAttribute("data-raccourci");
-      a.classList.toggle("actif", c === "/" ? chemin === "/" : chemin.indexOf(c) === 0);
+    /* Un seul raccourci actif : le plus précis (« Agenda » plutôt que « Actualités ») */
+    var raccourcis = Array.prototype.slice.call(document.querySelectorAll("[data-raccourci]"));
+    var meilleur = raccourcis
+      .map(function (a) {
+        return a.getAttribute("data-raccourci");
+      })
+      .filter(function (c) {
+        return c === "/" ? chemin === "/" : chemin === c || chemin.indexOf(c + "/") === 0;
+      })
+      .sort(function (x, y) {
+        return y.length - x.length;
+      })[0];
+    raccourcis.forEach(function (a) {
+      var actif = a.getAttribute("data-raccourci") === meilleur;
+      a.classList.toggle("actif", actif);
+      if (actif) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
     });
   }
   /* Bas de page : il vient de l'onglet « Bas de page » du Google Sheet (une ligne = un lien).
@@ -1251,7 +1308,12 @@
       boutonBilletterie(d).replace('class="bouton', 'class="bouton bouton--petit') +
       '<a class="bouton bouton--petit bouton--secondaire" href="' +
       esc(lienGoogleAgenda(d)) +
-      '" target="_blank" rel="noopener">Ajouter à mon agenda</a>';
+      '" target="_blank" rel="noopener">Google Agenda</a>' +
+      '<button class="bouton bouton--petit bouton--secondaire" type="button" data-ics="' +
+      esc(d.id || "") +
+      '" aria-label="Ajouter « ' +
+      esc(d.titre) +
+      ' » au calendrier du téléphone">Calendrier</button>';
     return (
       '<li class="date" id="' +
       esc(d.id || "") +
@@ -1274,6 +1336,15 @@
       "</div></li>"
     );
   }
+  /** « 20 h → minuit » le même jour : la soirée finit le lendemain. */
+  function finitApresMinuit(d) {
+    return !!(
+      d.heure_debut &&
+      d.heure_fin &&
+      d.heure_fin <= d.heure_debut &&
+      (!d.date_fin || d.date_fin === d.date_debut)
+    );
+  }
   function lienGoogleAgenda(d) {
     var f = function (date, heure) {
       return String(date || "").replace(/-/g, "") + (heure ? "T" + heure.replace(":", "") + "00" : "");
@@ -1282,6 +1353,18 @@
     var fin = d.heure_debut
       ? f(d.date_fin || d.date_debut, d.heure_fin || d.heure_debut)
       : f(d.date_fin || d.date_debut);
+    if (finitApresMinuit(d)) {
+      var lendemain = enDate(d.date_debut);
+      lendemain.setDate(lendemain.getDate() + 1);
+      fin = f(
+        lendemain.getFullYear() +
+          "-" +
+          String(lendemain.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(lendemain.getDate()).padStart(2, "0"),
+        d.heure_fin
+      );
+    }
     if (!d.heure_debut) {
       var x = enDate(d.date_fin || d.date_debut);
       x.setDate(x.getDate() + 1);
@@ -1299,6 +1382,78 @@
       "&details=" +
       encodeURIComponent((d.description || "") + "\n" + location.origin + lien(urlDate(d)))
     );
+  }
+  /** Fichier .ics d'une date : s'ouvre dans le calendrier de l'iPhone, d'Android ou d'Outlook. */
+  function texteIcs(d) {
+    var t = function (x) {
+      return String(x || "")
+        .replace(/([\\;,])/g, "\\$1")
+        .replace(/\r?\n/g, "\\n");
+    };
+    var j = function (s) {
+      return String(s).slice(0, 10).replace(/-/g, "");
+    };
+    var h = function (s) {
+      return "T" + String(s).replace(":", "").slice(0, 4) + "00";
+    };
+    var fin = enDate(d.date_fin || d.date_debut),
+      lignes;
+    if (d.heure_debut) {
+      var f = new Date(fin);
+      var hf = String(d.heure_fin || d.heure_debut).split(":");
+      f.setHours(Number(hf[0]) + (d.heure_fin ? 0 : 1), Number(hf[1]) || 0);
+      if (finitApresMinuit(d)) f.setDate(f.getDate() + 1);
+      var n2 = function (n) {
+        return String(n).padStart(2, "0");
+      };
+      lignes = [
+        "DTSTART;TZID=Europe/Paris:" + j(d.date_debut) + h(d.heure_debut),
+        "DTEND;TZID=Europe/Paris:" +
+          f.getFullYear() +
+          n2(f.getMonth() + 1) +
+          n2(f.getDate()) +
+          "T" +
+          n2(f.getHours()) +
+          n2(f.getMinutes()) +
+          "00"
+      ];
+    } else {
+      fin.setDate(fin.getDate() + 1);
+      lignes = [
+        "DTSTART;VALUE=DATE:" + j(d.date_debut),
+        "DTEND;VALUE=DATE:" +
+          fin.getFullYear() +
+          String(fin.getMonth() + 1).padStart(2, "0") +
+          String(fin.getDate()).padStart(2, "0")
+      ];
+    }
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MDL Louis-le-Grand//Agenda//FR", "BEGIN:VEVENT"]
+      .concat(
+        "UID:" + t(d.id || slugTitre(d.titre)) + "@mdl-llg",
+        "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
+        lignes,
+        "SUMMARY:" + t(d.titre),
+        "LOCATION:" + t(d.lieu || "Lycée Louis-le-Grand"),
+        "DESCRIPTION:" + t((d.description ? d.description + "\n" : "") + location.origin + lien(urlDate(d))),
+        "END:VEVENT",
+        "END:VCALENDAR"
+      )
+      .join("\r\n");
+  }
+  function telechargerIcs(id) {
+    var d = (DATA.agenda || []).filter(function (x) {
+      return x.id === id;
+    })[0];
+    if (!d) return;
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([texteIcs(d)], { type: "text/calendar;charset=utf-8" }));
+    a.download = slugTitre(d.titre) + ".ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(a.href);
+    }, 1000);
   }
   function blocActus(cle, titre) {
     var actus = actusLiees(cle);
@@ -1351,7 +1506,7 @@
     "adherer-bouton": function () {
       return (
         '<div class="boutons" style="margin:0 0 1.6em"><a class="bouton" href="' +
-        esc(reglage("adhesion_lien", "#")) +
+        esc(lien(reglage("adhesion_lien", "/aide/contacts"))) +
         '" target="_blank" rel="noopener">Adhérer sur HelloAsso · ' +
         esc(reglage("adhesion_prix", "15 €")) +
         '</a><a class="bouton bouton--secondaire" href="' +
@@ -1398,36 +1553,6 @@
     "frise-longue": function () {
       return "";
     } /* la frise des archives a été retirée */,
-    "frise-longue-ancienne": function () {
-      var f = [
-        ["1563", "Fondation du collège de Clermont"],
-        ["1684", "Il devient Louis-le-Grand, selon la légende du théâtre"],
-        ["1762", "Expulsion des jésuites, fin du théâtre au collège"],
-        ["1945", "Le théâtre renaît (Le Mariage de Figaro)"],
-        ["2011", "La loi permet aux lycéens de créer une association"],
-        ["2013", "Fondation de la MDL", 1, "/archives/annee-2013-2014"],
-        ["2014", "1er Capharnaüm, 1re Fête du lycée", 0, "/archives/annee-2014-2015"],
-        ["2019", "1er LLG Got Talent", 0, "/archives/annee-2018-2019"],
-        ["2024", "1er LLG MUN, plus de 200 délégués", 0, "/archives/annee-2023-2024"],
-        ["2026", "30 clubs, LLG MUN de près de 400 participants", 0, "/archives/annee-2025-2026"]
-      ];
-      return (
-        '<ol class="frise frise--h">' +
-        f
-          .map(function (x) {
-            var c = "<strong>" + esc(x[0]) + "</strong>" + esc(x[1]);
-            return (
-              '<li class="' +
-              (x[2] ? "fort" : "") +
-              '">' +
-              (x[3] ? '<a href="' + lien(x[3]) + '">' + c + "</a>" : c) +
-              "</li>"
-            );
-          })
-          .join("") +
-        "</ol>"
-      );
-    },
     equipe: function () {
       var annee = reglage("annee_scolaire");
       var membres = (DATA.equipe || [])
@@ -1855,7 +1980,7 @@
             return (
               "<li>" +
               (x.lien
-                ? '<a href="' + esc(x.lien) + '" target="_blank" rel="noopener">' + esc(x.titre) + "</a>"
+                ? '<a href="' + esc(lien(x.lien)) + '" target="_blank" rel="noopener">' + esc(x.titre) + "</a>"
                 : esc(x.titre)) +
               " — " +
               esc(x.media) +
@@ -1869,6 +1994,17 @@
     },
     plan: function () {
       return "<div data-plan></div>";
+    },
+    /* Mentions légales : le nom vient de l'onglet Équipe, il change donc tout seul à la passation. */
+    "directeur-publication": function () {
+      var p = (DATA.equipe || []).filter(function (m) {
+        return m.annee === reglage("annee_scolaire") && /^pr[ée]sident/i.test(m.role);
+      })[0];
+      return (
+        "<p><strong>Direction de la publication.</strong> " +
+        (p ? esc(p.nom) + ", " + esc(p.role.toLowerCase()) + " de la MDL" : "La présidence en exercice de la MDL") +
+        ".</p>"
+      );
     }
   };
   /* ---------------------------------------------------------------- Archives */
@@ -2583,9 +2719,13 @@
       var val = params.get(c[0]) || "";
       if (c[1] === "fixe")
         h +=
-          '<div class="champ"><label>' +
+          '<div class="champ"><label for="' +
+          id +
+          '">' +
           label +
-          '</label><input type="text" name="' +
+          '</label><input id="' +
+          id +
+          '" type="text" name="' +
           nom +
           '" value="' +
           esc(reglage("annee_scolaire")) +
@@ -2700,6 +2840,20 @@
           (c[1] === "number" ? ' min="0"' : "") +
           "></div>";
     });
+    var mailFacultatif = f.champs.some(function (c) {
+      return c[1] === "email" && !c[3];
+    });
+    h +=
+      '<p class="note formulaire__rgpd">' +
+      (mailFacultatif && !f.adherent
+        ? "<strong>Tu peux rester anonyme :</strong> sans adresse, la MDL ne sait pas qui écrit, même si tu es connecté·e. "
+        : "") +
+      (cle === "newsletter"
+        ? "Ton adresse sert seulement à envoyer la newsletter, jusqu'à ta désinscription. "
+        : "Tes réponses sont lues par les élus de la MDL pour traiter ta demande, puis effacées du site au bout de 12 mois. ") +
+      '<a href="' +
+      lien("/confidentialite") +
+      '">Tes données et tes droits</a></p>';
     return (
       h +
       '<div><button class="bouton" type="submit">' +
@@ -2714,16 +2868,25 @@
         e.preventDefault();
         var retour = form.querySelector(".retour");
         var manquants = [];
+        var nomDe = function (c) {
+          var l = c.labels && c.labels[0];
+          return l ? l.textContent.replace(/\s*\*\s*$/, "").trim() : c.name;
+        };
         form.querySelectorAll("[required]").forEach(function (c) {
           var vide = c.type === "checkbox" ? !c.checked : !String(c.value).trim();
           if (vide) manquants.push(c);
           c.setAttribute("aria-invalid", vide ? "true" : "false");
         });
         var mail = form.querySelector("input[type=email]");
-        if (mail && mail.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value)) manquants.push(mail);
+        if (mail && mail.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value)) {
+          manquants.push(mail);
+          mail.setAttribute("aria-invalid", "true");
+        }
         if (manquants.length) {
           retour.innerHTML =
-            '<p class="message message--erreur">Merci de remplir correctement les champs marqués d\'une étoile.</p>';
+            '<p class="message message--erreur">À compléter ou à corriger : ' +
+            esc(manquants.map(nomDe).join(", ")) +
+            ".</p>";
           manquants[0].focus();
           return;
         }
@@ -2736,11 +2899,13 @@
         var bouton = form.querySelector("button[type=submit]");
         bouton.disabled = true;
         var cle = form.getAttribute("data-formulaire");
-        var s = session();
+        var reserve = (reglagesFormulaire(cle) || {}).adherent,
+          s = session();
         api(cle === "newsletter" ? "newsletter" : "form", {
           form: cle,
           data: donnees,
-          token: s && s.token,
+          /* La connexion n'est jointe qu'aux formulaires réservés aux adhérents : ailleurs, l'anonymat est respecté. */
+          token: reserve && s ? s.token : undefined,
           page: location.pathname,
           piege: piege,
           duree: Date.now() - ouvertLe
@@ -2958,11 +3123,9 @@
   ];
   function pageAccueil() {
     titrePage("");
-    var photo = reglage("accueil_photo", "assets/photos/lycee-cour-honneur.jpg");
-    var photoMobile = reglage(
-      "accueil_photo_mobile",
-      /lycee-cour-honneur\.jpg$/.test(photo) ? "assets/photos/lycee-cour-honneur-800.jpg" : ""
-    );
+    var photo = reglage("accueil_photo", "assets/photos/lycee-cour-honneur-1600.webp");
+    var parDefaut = /lycee-cour-honneur-1600\.webp$/.test(photo);
+    var photoMobile = reglage("accueil_photo_mobile", parDefaut ? "assets/photos/lycee-cour-honneur-800.webp" : "");
     var actus = publie(DATA.actualites)
       .sort(function (a, b) {
         return String(b.date).localeCompare(String(a.date));
@@ -2977,7 +3140,12 @@
       esc(image(photo, 1800)) +
       '"' +
       (photoMobile
-        ? ' srcset="' + esc(image(photoMobile, 800)) + " 800w, " + esc(image(photo, 1800)) + ' 1600w" sizes="100vw"'
+        ? ' srcset="' +
+          esc(image(photoMobile, 800)) +
+          " 800w, " +
+          (parDefaut ? lien("assets/photos/lycee-cour-honneur-1200.webp") + " 1200w, " : "") +
+          esc(image(photo, 1800)) +
+          ' 1600w" sizes="100vw"'
         : "") +
       ' alt="La cour d\'honneur du lycée Louis-le-Grand au coucher du soleil" fetchpriority="high">' +
       '<div class="hero__voile"></div><div class="conteneur">' +
@@ -2988,6 +3156,7 @@
       '</h1><p class="hero__accroche">' +
       esc(reglage("accueil_accroche", "Par les élèves, pour les élèves, depuis 2013.")) +
       "</p>" +
+      prochainRendezVous(dates[0]) +
       '<button class="hero__video" type="button" data-video><span class="hero__lecture" aria-hidden="true"></span><span class="texte-video">' +
       esc(reglage("accueil_video_texte", "La MDL en 3 minutes")) +
       "</span></button>" +
@@ -3050,6 +3219,23 @@
       '">J\'adhère</a><a class="bouton bouton--secondaire" href="' +
       lien("/aide") +
       '">Pourquoi adhérer ?</a></div></div></div></section>'
+    );
+  }
+
+  /** Sur l'accueil, la prochaine date est visible sans faire défiler la page. */
+  function prochainRendezVous(d) {
+    if (!d) return "";
+    var dt = enDate(d.date_debut);
+    return (
+      '<a class="hero__prochain" href="' +
+      lien(urlDate(d)) +
+      '"><span class="hero__prochain-jour"><strong>' +
+      dt.getDate() +
+      "</strong>" +
+      MOIS_COURT[dt.getMonth()] +
+      '</span><span><small>Prochain rendez-vous</small><strong class="hero__prochain-titre">' +
+      esc(d.titre) +
+      "</strong></span></a>"
     );
   }
 
@@ -3274,7 +3460,13 @@
         .join("") +
       '</div><div data-vue-contenu></div><p class="note" style="margin-top:28px">L\'emploi du temps hebdomadaire des clubs a sa propre page : <a href="' +
       lien("/clubs/emploi-du-temps") +
-      '">emploi du temps des clubs</a>.</p></div>'
+      '">emploi du temps des clubs</a>.</p>' +
+      (document.querySelector('meta[name="mdl-copie"]')
+        ? '<p class="note"><a href="webcal://' +
+          esc(location.host) +
+          "/agenda.ics\">S'abonner à l'agenda</a> : toutes les dates arrivent et se mettent à jour dans le calendrier du téléphone.</p>"
+        : "") +
+      "</div>"
     );
   }
   function brancherAgenda(racine) {
@@ -3613,7 +3805,7 @@
     if (oui(x.reserve_adherents) || v === "reserve")
       return lienReserve("edition|" + slug + "|" + x.annee, "Voir les photos");
     var e = etatLien(v);
-    if (e === "lien") return '<a href="' + esc(v) + '" target="_blank" rel="noopener">Voir</a>';
+    if (e === "lien") return '<a href="' + esc(lien(v)) + '" target="_blank" rel="noopener">Voir</a>';
     return '<span class="etat-lien">' + (e === "bientot" ? "Bientôt" : "Non disponible") + "</span>";
   }
   /* Contenus réservés : visibles sur les pages normales quand on est connecté */
@@ -3639,7 +3831,11 @@
           var l = (d.liens || {})[el.getAttribute("data-reserve")];
           if (l && etatLien(l) === "lien")
             el.innerHTML =
-              '<a href="' + esc(l) + '" target="_blank" rel="noopener">' + esc(el.getAttribute("data-texte")) + "</a>";
+              '<a href="' +
+              esc(lien(l)) +
+              '" target="_blank" rel="noopener">' +
+              esc(el.getAttribute("data-texte")) +
+              "</a>";
           else
             el.innerHTML =
               '<span class="etat-lien">' + (l && etatLien(l) === "bientot" ? "Bientôt" : "Non disponible") + "</span>";
@@ -4048,17 +4244,17 @@
         esc(c.nom) +
         '" style="margin-top:24px"><a class="filtre" href="' +
         lien("/clubs/" + slug) +
-        '" aria-pressed="' +
-        !sous +
-        '" style="text-decoration:none">Présentation</a>' +
+        '"' +
+        (sous ? "" : ' aria-current="page"') +
+        ' style="text-decoration:none">Présentation</a>' +
         sections
           .map(function (x) {
             return (
               '<a class="filtre" href="' +
               lien("/clubs/" + slug + "/" + x.slug) +
-              '" aria-pressed="' +
-              (sous === x.slug) +
-              '" style="text-decoration:none">' +
+              '"' +
+              (sous === x.slug ? ' aria-current="page"' : "") +
+              ' style="text-decoration:none">' +
               esc(x.titre) +
               "</a>"
             );
@@ -4115,7 +4311,7 @@
               esc(p.date) +
               "</td><td>" +
               (p.lien
-                ? '<a href="' + esc(p.lien) + '" target="_blank" rel="noopener">' + esc(p.titre) + "</a>"
+                ? '<a href="' + esc(lien(p.lien)) + '" target="_blank" rel="noopener">' + esc(p.titre) + "</a>"
                 : esc(p.titre)) +
               "</td></tr>"
             );
@@ -4125,7 +4321,7 @@
     if (c.photos_drive)
       contenu +=
         '<p><a class="bouton bouton--secondaire" href="' +
-        esc(c.photos_drive) +
+        esc(lien(c.photos_drive)) +
         '" target="_blank" rel="noopener">Toutes les photos et archives (Drive)</a></p>';
     var infos = [
       ["Quand", [c.jour, c.heure].filter(Boolean).join(", ")],
@@ -4163,9 +4359,9 @@
       "</div>" +
       (c.instagram
         ? '<div class="infos" style="background:var(--ciel-2)"><h2>Liens</h2><p style="margin:0"><a href="https://www.instagram.com/' +
-          esc(c.instagram) +
+          esc(encodeURIComponent(String(c.instagram).replace(/^@/, ""))) +
           '" target="_blank" rel="noopener">Instagram @' +
-          esc(c.instagram) +
+          esc(String(c.instagram).replace(/^@/, "")) +
           "</a></p></div>"
         : "") +
       (c.affiche
@@ -5106,7 +5302,7 @@
                 esc(c.nom) +
                 "</a>" +
                 (c.whatsapp
-                  ? ' · <a href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener">groupe WhatsApp</a>'
+                  ? ' · <a href="' + esc(lien(c.whatsapp)) + '" target="_blank" rel="noopener">groupe WhatsApp</a>'
                   : "") +
                 "</li>"
               );
@@ -5129,7 +5325,7 @@
         ? '<ul class="liens-wa">' +
           liensWa
             .map(function (w) {
-              return '<li><a href="' + esc(w[1]) + '" target="_blank" rel="noopener">' + esc(w[0]) + "</a></li>";
+              return '<li><a href="' + esc(lien(w[1])) + '" target="_blank" rel="noopener">' + esc(w[0]) + "</a></li>";
             })
             .join("") +
           "</ul>"
@@ -5181,7 +5377,7 @@
                 (x.type === "photos" ? "Photos" : "Document") +
                 "</span>" +
                 (etatLien(x.lien) === "lien"
-                  ? '<a href="' + esc(x.lien) + '" target="_blank" rel="noopener">' + esc(x.titre) + "</a>"
+                  ? '<a href="' + esc(lien(x.lien)) + '" target="_blank" rel="noopener">' + esc(x.titre) + "</a>"
                   : "<span>" +
                     esc(x.titre) +
                     ' <span class="note">(' +
@@ -5203,7 +5399,7 @@
       "> <span>Recevoir la newsletter de la MDL</span></label>" +
       '<label class="case"><input type="checkbox" name="image"' +
       (oui(m.image) ? " checked" : "") +
-      '> <span>J\'accepte que des photos où j\'apparais soient publiées</span></label><button class="bouton bouton--petit" type="submit" style="margin-top:10px">Enregistrer</button><div class="retour"></div></form></section>' +
+      '> <span>J\'accepte d\'apparaître sur des photos publiées sur le site de la MDL. Je peux changer d\'avis à tout moment.</span></label><p class="note">Moins de 18 ans : il faut aussi l\'accord écrit d\'un parent. Sans lui, aucune photo où l\'on te reconnaît n\'est publiée.</p><button class="bouton bouton--petit" type="submit" style="margin-top:10px">Enregistrer</button><div class="retour"></div></form></section>' +
       ((d.responsable || []).length
         ? '<section class="bloc"><h2>Espace responsable de club</h2><p>Tu es responsable de : ' +
           d.responsable
@@ -5427,7 +5623,12 @@
 
   /* ================================================================ Routeur */
   function cheminCourant() {
-    var p = decodeURIComponent(location.pathname);
+    var p;
+    try {
+      p = decodeURIComponent(location.pathname);
+    } catch (e) {
+      p = "/adresse-invalide"; // « % » mal formé dans un lien abîmé : page introuvable, pas une page blanche
+    }
     if (p.indexOf(BASE) === 0) p = "/" + p.slice(BASE.length);
     p = p.replace(/\/index\.html$/, "/").replace(/\/+$/, "");
     return p || "/";
@@ -5492,9 +5693,12 @@
     }
     return null;
   }
-  function afficher() {
+  /** surPlace : la même page redessinée avec un contenu plus récent (ni animation, ni retour en haut). */
+  function afficher(surPlace) {
+    surPlace = surPlace === true;
     var chemin = cheminCourant();
     var main = document.getElementById("contenu");
+    var hauteur = window.scrollY;
     var html;
     try {
       html = route(chemin);
@@ -5511,7 +5715,7 @@
     brancherEspace(main);
     brancherReserve(main);
     brancherSuivi(main);
-    animer(main);
+    if (!surPlace) animer(main);
     var cp = main.querySelector("[data-copier]");
     if (cp)
       cp.addEventListener("click", function () {
@@ -5524,17 +5728,28 @@
     if (vid) vid.addEventListener("click", ouvrirVideo);
     marquerActif(chemin);
     if (window.fermerMenus) window.fermerMenus();
-    fermerTiroir();
-    if (location.hash) {
-      var cible = document.getElementById(location.hash.slice(1));
-      if (cible) {
-        cible.scrollIntoView();
-        return;
-      }
+    if (surPlace) {
+      window.scrollTo(0, hauteur);
+      return;
     }
-    window.scrollTo(0, 0);
-    main.focus({ preventScroll: true });
+    fermerTiroir();
     compter();
+    main.focus({ preventScroll: true });
+    if (!location.hash || !allerA(location.hash.slice(1))) window.scrollTo(0, 0);
+  }
+  /** Fait défiler jusqu'à une partie de la page et y place le clavier. */
+  function allerA(id, doux) {
+    try {
+      id = decodeURIComponent(id);
+    } catch (e) {
+      /* ancre abîmée : utilisée telle quelle */
+    }
+    var n = document.getElementById(id);
+    if (!n) return false;
+    n.scrollIntoView({ behavior: doux && !REDUIT ? "smooth" : "auto" });
+    if (!n.hasAttribute("tabindex")) n.setAttribute("tabindex", "-1");
+    n.focus({ preventScroll: true });
+    return true;
   }
   function naviguer(url, remplacer) {
     if (remplacer) history.replaceState(null, "", lien(url));
@@ -5551,8 +5766,11 @@
       '<div class="modale__boite"><button class="modale__fermer" type="button">Fermer ×</button>' +
       WIDGETS.video().replace('loading="lazy"', "") +
       "</div>";
+    var avant = document.activeElement;
     var fermer = function () {
       m.remove();
+      isoler(false);
+      if (avant && avant.focus) avant.focus();
       document.removeEventListener("keydown", esc_);
     };
     var esc_ = function (e) {
@@ -5564,6 +5782,7 @@
     m.querySelector("button").addEventListener("click", fermer);
     document.addEventListener("keydown", esc_);
     document.body.appendChild(m);
+    isoler(true);
     m.querySelector("button").focus();
   }
   function compter() {
@@ -5575,8 +5794,11 @@
     } catch (e) {}
   }
   document.addEventListener("click", function (e) {
+    var ics = e.target.closest("[data-ics]");
+    if (ics) return telechargerIcs(ics.getAttribute("data-ics"));
     var a = e.target.closest("a");
     if (
+      e.defaultPrevented ||
       !a ||
       a.target === "_blank" ||
       a.hasAttribute("download") ||
@@ -5590,11 +5812,14 @@
     if (!href || (/^(mailto:|tel:|https?:)/.test(href) && a.origin !== location.origin)) return;
     if (a.origin !== location.origin) return;
     if (/\.(pdf|png|jpe?g|svg|json|zip)$/i.test(a.pathname)) return;
-    if (href.charAt(0) === "#") return;
     e.preventDefault();
+    /* « #partie » : à cause de <base href="/">, le navigateur partirait vers l'accueil. On reste sur la page. */
+    if (href.charAt(0) === "#") {
+      if (allerA(href.slice(1), true)) history.replaceState(null, "", location.pathname + location.search + href);
+      return;
+    }
     if (a.pathname === location.pathname && a.search === location.search && a.hash) {
-      var t = document.getElementById(a.hash.slice(1));
-      if (t) t.scrollIntoView({ behavior: "smooth" });
+      allerA(a.hash.slice(1), true);
       history.replaceState(null, "", a.href);
       return;
     }

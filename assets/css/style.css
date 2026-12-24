@@ -39,7 +39,7 @@ a {
   text-underline-offset: 3px;
 }
 a:hover {
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 :focus-visible {
   outline: 3px solid var(--ardoise);
@@ -104,7 +104,7 @@ h3 {
   font-size: 14px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   margin: 0 0 10px;
 }
 .chapo {
@@ -121,7 +121,7 @@ h3 {
 .leger {
   font-weight: 300;
   font-size: 14px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 blockquote {
   margin: 1.4em 0;
@@ -408,7 +408,7 @@ main:focus {
   font-size: 13px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   margin: 8px 0 4px;
 }
 .mega__lien {
@@ -425,7 +425,7 @@ main:focus {
   display: block;
   font-weight: 300;
   font-size: 14px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   line-height: 1.4;
 }
 .mega__lien:hover strong {
@@ -572,7 +572,7 @@ body {
   font-size: 14px;
   font-weight: 300;
   padding: 14px 0 0;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .ariane ol {
   list-style: none;
@@ -587,7 +587,7 @@ body {
   margin-right: 6px;
 }
 .ariane a {
-  color: var(--ardoise);
+  color: var(--texte-discret);
   text-decoration: none;
 }
 .ariane a:hover {
@@ -779,7 +779,7 @@ a.carte:hover {
 .carte__meta {
   font-weight: 300;
   font-size: 14px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   margin-top: auto;
 }
 .carte--section {
@@ -1062,7 +1062,7 @@ a.date:hover {
 .date__meta {
   font-weight: 300;
   font-size: 14px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .date__actions {
   grid-column: 2;
@@ -1079,7 +1079,7 @@ a.date:hover {
   font-size: 14px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   margin: 26px 0 10px;
 }
 
@@ -1105,7 +1105,7 @@ a.date:hover {
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .infos dd {
   margin: 2px 0 0;
@@ -1134,7 +1134,7 @@ a.date:hover {
 .note {
   font-weight: 300;
   font-size: 14px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 
 /* ----------------------------------------------------------- Tableaux */
@@ -1191,7 +1191,8 @@ tr.total td {
   text-transform: uppercase;
   cursor: pointer;
 }
-.filtre[aria-pressed="true"] {
+.filtre[aria-pressed="true"],
+.filtre[aria-current="page"] {
   background: var(--nuit);
   color: #fff;
 }
@@ -1265,7 +1266,7 @@ tr.total td {
 .champ .aide {
   font-weight: 300;
   font-size: 14px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .champ input[type="text"],
 .champ input[type="email"],
@@ -1353,7 +1354,7 @@ tr.total td {
 }
 .portrait > span {
   font-size: 14px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 
 /* ----------------------------------------------------------- Frise */
@@ -1735,7 +1736,7 @@ tr.total td {
   font-weight: 900;
 }
 .schema-flux span {
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .barres {
   display: grid;
@@ -2043,7 +2044,8 @@ details.faq[open] > summary::after {
 .filtre:hover {
   background: var(--ciel);
 }
-.filtre[aria-pressed="true"]:hover {
+.filtre[aria-pressed="true"]:hover,
+.filtre[aria-current="page"]:hover {
   background: var(--nuit-2);
 }
 
@@ -2068,7 +2070,7 @@ a.carte:hover .carte__image img {
   transition: color 0.2s;
 }
 a.carte:hover .carte__titre {
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 
 /* ---- Titres de section avec les crochets du logo ---- */
@@ -2492,7 +2494,7 @@ main > * {
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   margin: 0 0 10px;
 }
 .sommaire ol {
@@ -2512,7 +2514,7 @@ main > * {
 }
 .sommaire a:hover,
 .sommaire a.courant {
-  color: var(--ardoise);
+  color: var(--texte-discret);
   padding-left: 4px;
 }
 .voisines {
@@ -2524,7 +2526,7 @@ main > * {
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   margin: 0 0 10px;
 }
 .voisines ul {
@@ -2724,7 +2726,7 @@ main > * {
   text-align: center;
   font-size: 13px;
   letter-spacing: 0.06em;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   padding: 2px 0;
 }
 .org-fleche::before {
@@ -2884,7 +2886,7 @@ main > * {
   font-weight: 900;
 }
 .tableau-budget .indispo {
-  color: var(--ardoise);
+  color: var(--texte-discret);
   font-weight: 300;
   font-style: italic;
   font-size: 13px;
@@ -2970,7 +2972,7 @@ main > * {
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   margin: 0 0 16px;
 }
 .encadre-frise .frise::before {
@@ -3099,7 +3101,7 @@ main > * {
   align-items: baseline;
 }
 .apercu-lettre__corps li a:hover {
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .apercu-lettre__date {
   flex: none;
@@ -3107,14 +3109,14 @@ main > * {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .apercu-lettre__pied {
   margin: 6px 0 0;
   padding-top: 12px;
   border-top: 1px dashed var(--trait);
   font-size: 13px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .pastilles {
   list-style: none;
@@ -3189,7 +3191,7 @@ main > * {
   margin: 0;
   font-size: 14px;
   letter-spacing: 0.08em;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   text-align: center;
   animation: clignote 2.4s ease-in-out infinite;
 }
@@ -3301,14 +3303,14 @@ main > * {
 .bouton--inactif,
 .bouton--inactif:hover {
   background: #e6eaf1 !important;
-  color: var(--ardoise) !important;
+  color: var(--texte-discret) !important;
   border-color: #e6eaf1 !important;
   cursor: default;
   transform: none !important;
   box-shadow: none !important;
 }
 .etat-lien {
-  color: var(--ardoise);
+  color: var(--texte-discret);
   font-size: 14px;
 }
 
@@ -3328,7 +3330,7 @@ main > * {
 }
 .affiche figcaption {
   font-size: 13px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
   margin-top: 8px;
   letter-spacing: 0.04em;
 }
@@ -3441,7 +3443,7 @@ main > * {
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .porte__corps > span:not(.porte__compte):not(.porte__fleche) {
   font-size: 15px;
@@ -3488,7 +3490,7 @@ main > * {
 }
 .portes-petites span {
   font-size: 14px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .grille-journaux .journal {
   display: flex;
@@ -3519,7 +3521,7 @@ main > * {
 }
 .journal span {
   font-size: 14px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .journal .bouton {
   align-self: flex-start;
@@ -3539,7 +3541,7 @@ main > * {
   gap: 8px 14px;
   align-items: center;
   margin: 0;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .badge-classe {
   display: inline-flex;
@@ -3847,7 +3849,7 @@ main > * {
   text-align: center;
   padding-top: 10px;
   position: relative;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .etapes-commande li::before {
   content: "";
@@ -3893,7 +3895,7 @@ main > * {
 .liste-acces__date {
   margin-left: auto;
   font-size: 13px;
-  color: var(--ardoise);
+  color: var(--texte-discret);
 }
 .liste-acces li {
   display: grid;
@@ -4000,4 +4002,55 @@ main > * {
   padding: 14px 18px;
   border-radius: 10px;
   background: var(--rose);
+}
+
+/* ---- 3.7 : prochain rendez-vous sur la photo d'accueil, formulaires, cibles tactiles ---- */
+.hero__prochain {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+  margin: 0 0 24px;
+  padding: 10px 18px 10px 10px;
+  border-radius: var(--rayon);
+  background: #fff;
+  color: var(--nuit);
+  text-decoration: none;
+  line-height: 1.25;
+}
+.hero__prochain:hover {
+  background: var(--ciel);
+  color: var(--nuit);
+}
+.hero__prochain-jour {
+  flex: none;
+  min-width: 56px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--rose);
+  text-align: center;
+  font-size: 13px;
+}
+.hero__prochain-jour strong {
+  display: block;
+  font-size: 24px;
+  line-height: 1;
+}
+.hero__prochain small {
+  display: block;
+  font-size: 13px;
+  color: var(--texte-discret);
+}
+.hero__prochain-titre {
+  font-size: 17px;
+}
+.formulaire__rgpd {
+  margin: 0;
+  font-weight: 400;
+}
+@media (max-width: 759px) {
+  .filtre {
+    min-height: 40px;
+  }
 }

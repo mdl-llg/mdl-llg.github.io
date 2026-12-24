@@ -1,2 +1,2 @@
 User-agent: *
-Disallow: /bureau/
+Disallow: /mon-espace
