@@ -13,6 +13,11 @@
   var CLE_JETON = "mdl-hub-jeton";
   var CLE_COMME = "mdl-hub-comme";
   var app = document.getElementById("app");
+  // Jamais affiché à l'intérieur d'une autre page : elle pourrait faire cliquer sans qu'on le voie.
+  if (window.top !== window.self) {
+    app.textContent = "Ouvre l’Espace élus dans son propre onglet.";
+    return;
+  }
   var fenetre = document.getElementById("fenetre");
 
   var etat = { moi: null, schema: null, annee: "", statuts: [], site: "" };
@@ -5433,14 +5438,14 @@
       .trim();
   }
 
-  /** Achats faits avec un autre mail, quand plusieurs élèves portent le même nom. */
+  /** Achats faits avec un autre mail que celui de l'adhésion : un élu confirme à qui ils sont. */
   function pageARelier() {
     api("achats-a-relier")
       .then(function (r) {
         var v = vue(
           titre("Adhérents") +
             ongletsAdherents("adherents/relier", { aRelier: r.achats.length }) +
-            '<p class="note">Quand un élève achète avec un autre mail que celui de son adhésion, son achat rejoint son espace grâce à son nom. Ici, seulement les cas où plusieurs élèves portent ce nom : choisis le bon.</p>' +
+            '<p class="note">Quand un élève achète avec un autre mail que celui de son adhésion, rien ne prouve que l’achat est à lui : n’importe qui peut écrire n’importe quel nom sur HelloAsso. Relie l’achat seulement si tu es sûr (en cas de doute, demande à l’élève). Il peut aussi le faire lui-même, dans « Mon espace », avec un code envoyé à l’autre adresse. Un choix sert pour les prochains achats faits avec la même adresse.</p>' +
             (r.achats.length
               ? '<ul class="liste bloc">' +
                 r.achats
@@ -5463,7 +5468,7 @@
                             '" data-compte="' +
                             esc(c.email) +
                             '">' +
-                            esc((c.classe || c.annee) + " · " + c.email) +
+                            esc((c.classe || c.annee) + " · " + c.email + (c.verifie ? "" : " (à vérifier)")) +
                             "</button>"
                           );
                         })
@@ -5563,6 +5568,11 @@
                         (m.a_verifier
                           ? ' <span class="pastille pastille--alerte">' + esc(m.a_verifier) + "</span>"
                           : "") +
+                        (m.homonyme && peut("adherents", "modifier")
+                          ? ' <button class="lien" data-homonyme="' +
+                            esc(m.numero) +
+                            '">Ce sont bien deux personnes</button>'
+                          : "") +
                         "</li>"
                       );
                     })
@@ -5581,6 +5591,24 @@
               q = ev.target.q.value;
               afficher();
             });
+          $$("[data-homonyme]", v).forEach(function (b) {
+            b.addEventListener("click", function () {
+              confirmer(
+                "Deux adhérents portent ce nom",
+                "As-tu vérifié auprès d’eux (mail, classe) ? Si l’un des deux a payé en se faisant passer pour l’autre, n’accepte pas : retire son adhésion dans 🔒 Adhérents.",
+                "Ce sont deux personnes",
+                function () {
+                  api("adherent-homonyme", { numero: b.getAttribute("data-homonyme") })
+                    .then(function () {
+                      fermerFenetre();
+                      message("Noté : cet adhérent peut voter.", "ok");
+                      afficher();
+                    })
+                    .catch(echec);
+                }
+              );
+            });
+          });
           $$("[data-fiche]", v).forEach(function (b) {
             b.addEventListener("click", function () {
               api("adherent-fiche", { email: b.getAttribute("data-fiche") })
@@ -6198,9 +6226,10 @@
             onglets(
               [
                 [base, "Infos"],
-                [base + "/page", "Page du site"],
-                [base + "/contacts", "WhatsApp et responsables"]
-              ].concat(r.inscrits ? [[base + "/inscrits", "Inscrits (" + r.inscrits.length + ")"]] : []),
+                [base + "/page", "Page du site"]
+              ]
+                .concat(r.contacts ? [[base + "/contacts", "WhatsApp et responsables"]] : [])
+                .concat(r.inscrits ? [[base + "/inscrits", "Inscrits (" + r.inscrits.length + ")"]] : []),
               partie ? base + "/" + partie : base
             ) +
             '<div id="zone"></div>'
@@ -6219,7 +6248,7 @@
           }).catch(echec);
           return;
         }
-        if (actif === "contacts") return contactsClub(z, r, slug, modifier, recharger);
+        if (actif === "contacts" && r.contacts) return contactsClub(z, r, slug, modifier, recharger);
         if (actif === "inscrits" && r.inscrits) return inscritsClub(z, r, c);
         z.innerHTML =
           '<section class="bloc"><dl class="infos">' +
@@ -7313,7 +7342,7 @@
     ["Messages vus par les élèves", /^(statut_texte_|distribution_infos)/],
     ["Pulls et T-shirts", /^(seuil_|minimum_|fournisseurs)/],
     ["Événements", /^(retroplanning|checklist_)/],
-    ["Adresses et dossiers", /^(paheko_url|dossier_drive|modele_)/],
+    ["Adresses et dossiers", /^(dossier_drive|modele_)/],
     ["Autres", /./]
   ];
 
@@ -7883,7 +7912,7 @@
         ligne(
           "Services",
           "Mails",
-          !r.fileMails && r.mailsRestants > 30,
+          !r.fileMails && r.mailsRestants > 40,
           r.mailsRestants + " encore possibles aujourd’hui, " + r.fileMails + " en attente"
         );
         ligne(

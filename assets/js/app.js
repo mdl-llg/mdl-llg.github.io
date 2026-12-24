@@ -23,10 +23,14 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  /* Adresse prête à mettre dans un attribut : aucun caractère ne permet d'en sortir, même sans esc(). */
   function lien(p) {
     if (!p) return "#";
+    p = String(p).replace(/["'<>`\s\\]/g, function (c) {
+      return encodeURIComponent(c) === c ? "%27" : encodeURIComponent(c);
+    });
     if (/^(https?:|mailto:|tel:|#)/.test(p)) return p;
-    return BASE + String(p).replace(/^\//, "");
+    return BASE + p.replace(/^\/+/, "");
   }
   function estExterne(p) {
     return /^https?:/.test(p || "");
@@ -110,7 +114,7 @@
     if (!url) return "";
     var m = String(url).match(/(?:\/d\/|id=)([\w-]{20,})/);
     if (m && /google\.com/.test(url)) return "https://lh3.googleusercontent.com/d/" + m[1] + "=w" + (largeur || 1200);
-    return estExterne(url) ? url : lien(url);
+    return lien(url);
   }
   function visuel(nom, image_, teinte) {
     if (image_) return '<img src="' + esc(image(image_, 800)) + '" alt="" loading="lazy">';
@@ -422,7 +426,8 @@
      (« session », « reconnexion », « connexion »…) qui permet de réagir. */
   function api(action, corps) {
     if (!API) return Promise.reject(new Error("Le site n'est pas encore relié à son API."));
-    if (["join-club", "vote", "update-infos", "logout"].indexOf(action) >= 0) memoireEspace(null);
+    if (["join-club", "vote", "update-infos", "logout", "logout-all", "link-verify"].indexOf(action) >= 0)
+      memoireEspace(null);
     return fetch(API + "?action=" + encodeURIComponent(action), {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -441,7 +446,7 @@
           var e = new Error((d && d.erreur) || "Erreur du serveur : réessaie dans un instant.");
           e.code = (d && d.code) || "";
           if (e.code === "session") {
-            stockage(CLE_SESSION, null);
+            garderSession(null);
             ACCES = null;
           }
           throw e;
@@ -453,8 +458,24 @@
   function lienConnexion() {
     return lien("/mon-espace?retour=" + encodeURIComponent(cheminCourant()));
   }
+  /* Ordinateur partagé : la session vit le temps de l'onglet (sessionStorage), sinon 30 jours. */
   function session() {
+    try {
+      var s = JSON.parse(sessionStorage.getItem(CLE_SESSION) || "null");
+      if (s) return s;
+    } catch (e) {
+      /* navigation privée stricte */
+    }
     return stockage(CLE_SESSION);
+  }
+  function garderSession(s, partage) {
+    try {
+      sessionStorage.removeItem(CLE_SESSION);
+      if (s && partage) sessionStorage.setItem(CLE_SESSION, JSON.stringify(s));
+    } catch (e) {
+      /* navigation privée stricte */
+    }
+    stockage(CLE_SESSION, partage ? null : s);
   }
 
   /* ================================================================ Navigation */
@@ -2554,7 +2575,8 @@
       '<div class="piege" aria-hidden="true"><label>Laisse ce champ vide <input type="text" name="site_web" tabindex="-1" autocomplete="off"></label></div>';
     var params = new URLSearchParams(location.search);
     f.champs.forEach(function (c, i) {
-      var id = "f-" + cle + "-" + c[0],
+      var nom = esc(c[0]),
+        id = "f-" + esc(cle) + "-" + nom,
         req = c[3] ? " required" : "",
         label = esc(c[2]) + (c[3] ? " *" : "");
       var aide = c[5] ? '<span class="aide">' + esc(c[5]) + "</span>" : "";
@@ -2564,7 +2586,7 @@
           '<div class="champ"><label>' +
           label +
           '</label><input type="text" name="' +
-          c[0] +
+          nom +
           '" value="' +
           esc(reglage("annee_scolaire")) +
           '" readonly></div>';
@@ -2579,7 +2601,7 @@
           '<textarea id="' +
           id +
           '" name="' +
-          c[0] +
+          nom +
           '"' +
           req +
           ">" +
@@ -2588,7 +2610,7 @@
       else if (c[1] === "case")
         h +=
           '<div class="champ"><label class="case"><input type="checkbox" name="' +
-          c[0] +
+          nom +
           '" value="oui"' +
           req +
           "> <span>" +
@@ -2606,7 +2628,7 @@
             .map(function (o) {
               return (
                 '<label class="case"><input type="checkbox" name="' +
-                c[0] +
+                nom +
                 '" value="' +
                 esc(o) +
                 '"> <span>' +
@@ -2647,7 +2669,7 @@
           '<select id="' +
           id +
           '" name="' +
-          c[0] +
+          nom +
           '"' +
           req +
           '><option value="">Choisir…</option>' +
@@ -2670,7 +2692,7 @@
           '" type="' +
           esc(c[1]) +
           '" name="' +
-          c[0] +
+          nom +
           '" value="' +
           esc(val) +
           '"' +
@@ -3675,13 +3697,13 @@
             '" data-lieu="' +
             esc(l.id) +
             '" x="' +
-            l.x +
+            Number(l.x) +
             '" y="' +
-            l.y +
+            Number(l.y) +
             '" width="' +
-            l.w +
+            Number(l.w) +
             '" height="' +
-            l.h +
+            Number(l.h) +
             '" rx="4"></rect>'
           );
         })
@@ -4560,7 +4582,7 @@
           ariane: [["", "Mon espace"]]
         }) +
         '<div class="conteneur" style="padding-bottom:64px" data-connexion>' +
-        '<form class="formulaire" data-etape="email"><div class="champ"><label for="email-connexion">Adresse e-mail</label><input id="email-connexion" type="email" autocomplete="email" required></div><div><button class="bouton" type="submit">Recevoir mon code</button></div><div class="retour" role="status" aria-live="polite"></div></form>' +
+        '<form class="formulaire" data-etape="email"><div class="champ"><label for="email-connexion">Adresse e-mail</label><input id="email-connexion" type="email" autocomplete="email" required></div><label class="case"><input type="checkbox" name="partage"> <span>Ordinateur partagé (CDI, salle info) : me déconnecter tout seul</span></label><div><button class="bouton" type="submit">Recevoir mon code</button></div><div class="retour" role="status" aria-live="polite"></div></form>' +
         '<p>Pas encore adhérent ? <a href="' +
         lien("/adherer") +
         '">Adhère ici</a>. Un souci ? <a href="' +
@@ -4582,7 +4604,7 @@
         var retour = form.querySelector(".retour"),
           btn = form.querySelector("button");
         if (form.getAttribute("data-etape") === "email") {
-          email = form.querySelector("input").value.trim().toLowerCase();
+          email = form.querySelector("#email-connexion").value.trim().toLowerCase();
           if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
             retour.innerHTML = '<p class="message message--erreur">Adresse e-mail invalide.</p>';
             return;
@@ -4597,7 +4619,7 @@
             btn.textContent = "Me connecter";
             btn.disabled = false;
             retour.innerHTML = "";
-            form.querySelector("input").focus();
+            form.querySelector("#code-connexion").focus();
           };
           api("login-request", { email: email })
             .then(suite)
@@ -4606,15 +4628,16 @@
               retour.innerHTML = '<p class="message message--erreur">' + esc(err.message) + "</p>";
             });
         } else {
-          var code = form.querySelector("input").value.replace(/\D/g, "");
+          var code = form.querySelector("#code-connexion").value.replace(/\D/g, ""),
+            partage = form.querySelector("[name=partage]").checked;
           btn.disabled = true;
           var ok = function (t) {
-            stockage(CLE_SESSION, { token: t, email: email });
+            garderSession({ token: t, email: email }, partage);
             ACCES = null;
             var retourPage = new URLSearchParams(location.search).get("retour");
             naviguer(retourPage && /^\/[^/]/.test(retourPage) ? retourPage : "/mon-espace", true);
           };
-          api("login-verify", { email: email, code: code })
+          api("login-verify", { email: email, code: code, courte: partage })
             .then(function (d) {
               ok(d.token);
             })
@@ -4669,6 +4692,53 @@
     }
     return null;
   }
+  var BOUTON_PARTOUT =
+    '<button class="bouton bouton--secondaire" type="button" data-deconnexion-partout>Me déconnecter partout</button>';
+  /** Un achat fait avec une autre adresse : l'élève le relie lui-même, avec un code envoyé à cette adresse. */
+  function relierAchats() {
+    return (
+      '<section class="bloc" id="relier"><h2>Il manque un achat ?</h2><p>Un billet ou un pull acheté avec une autre adresse (la tienne ou celle d\'un parent) n\'arrive pas ici tout seul. Écris cette adresse : elle va recevoir un code.</p>' +
+      '<form data-relier-achats><div class="champ"><label for="autre-mail">Adresse utilisée pour l\'achat</label><input id="autre-mail" type="email" autocomplete="off" required></div>' +
+      '<button class="bouton bouton--petit" type="submit" style="margin-top:10px">Envoyer le code</button><div class="retour" role="status" aria-live="polite"></div></form></section>'
+    );
+  }
+  function brancherRelier(tb, s) {
+    var form = tb.querySelector("[data-relier-achats]");
+    if (!form) return;
+    var autre = "";
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var r = form.querySelector(".retour"),
+        btn = form.querySelector("button"),
+        saisieCode = form.querySelector("#code-relier");
+      var echec = function (err) {
+        btn.disabled = false;
+        r.innerHTML = '<p class="message message--erreur">' + esc(err.message) + "</p>";
+      };
+      btn.disabled = true;
+      if (!saisieCode) {
+        autre = form.querySelector("#autre-mail").value.trim().toLowerCase();
+        api("link-request", { token: s.token, email: autre })
+          .then(function () {
+            form.querySelector(".champ").innerHTML =
+              '<label for="code-relier">Code reçu</label><span class="aide">Envoyé à ' +
+              esc(autre) +
+              ' si des achats à ton nom ont été faits avec cette adresse. Valable 10 minutes.</span><input id="code-relier" class="code-saisie" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>';
+            btn.textContent = "Relier mes achats";
+            btn.disabled = false;
+            r.innerHTML = "";
+            form.querySelector("#code-relier").focus();
+          })
+          .catch(echec);
+        return;
+      }
+      api("link-verify", { token: s.token, email: autre, code: saisieCode.value })
+        .then(function () {
+          naviguer("/mon-espace", true);
+        })
+        .catch(echec);
+    });
+  }
   /** Ancien adhérent ou acheteur non adhérent : ses achats, et de quoi (ré)adhérer. */
   function espaceLimite(d) {
     return (
@@ -4688,7 +4758,9 @@
       carnetBillets(d.billets || []) +
       '</section><div class="tableau-bord"><section class="bloc bloc--large"><h2>Mes commandes</h2>' +
       listeCommandes(d.commandes || []) +
-      '</section></div><p><button class="bouton bouton--secondaire" type="button" data-deconnexion>Se déconnecter</button></p>'
+      '</section></div><p><button class="bouton bouton--secondaire" type="button" data-deconnexion>Se déconnecter</button> ' +
+      BOUTON_PARTOUT +
+      "</p>"
     );
   }
   function carnetBillets(billets) {
@@ -5065,7 +5137,9 @@
       '<p class="note">' +
       (wa.niveau
         ? "Groupes de ton niveau : " + esc(wa.niveau) + ". "
-        : "Ton niveau n'est pas encore connu : vérifie ta classe ci-dessous. ") +
+        : oui(m.classe_verifiee)
+          ? "Ton niveau n'est pas encore connu : écris à la MDL. "
+          : "Les groupes de ton niveau arrivent dès que ta classe est vérifiée (en général dans l'heure). ") +
       "Ces liens ne sont visibles que des adhérents connectés.</p></section>" +
       ((d.votes || []).length
         ? '<section class="bloc" id="votes"><h2>Votes</h2>' +
@@ -5141,7 +5215,10 @@
           lien("/aide/contacts") +
           '">formulaire de contact</a>.</p></section>'
         : "") +
-      '</div><p style="margin-top:32px"><button class="bouton bouton--secondaire" type="button" data-deconnexion>Se déconnecter</button></p>'
+      relierAchats() +
+      '</div><p style="margin-top:32px"><button class="bouton bouton--secondaire" type="button" data-deconnexion>Se déconnecter</button> ' +
+      BOUTON_PARTOUT +
+      "</p>"
     );
   }
   function dateArchive(v) {
@@ -5156,6 +5233,18 @@
         tb.querySelector("#votes").scrollIntoView({ behavior: "smooth" });
       });
     tb.querySelector("[data-deconnexion]").addEventListener("click", deconnexion);
+    tb.querySelector("[data-deconnexion-partout]").addEventListener("click", function () {
+      var b = this;
+      b.disabled = true;
+      api("logout-all", { token: session().token })
+        .then(function () {
+          oublierSession();
+        })
+        .catch(function (err) {
+          b.disabled = false;
+          alertDouce(b.parentNode, err.message);
+        });
+    });
     tb.querySelectorAll("[data-qr]").forEach(dessinerQr);
     brancherCarnet(tb);
     var s0 = session();
@@ -5188,6 +5277,7 @@
       });
     });
     var s = session();
+    brancherRelier(tb, s);
     var rej = tb.querySelector("[data-rejoindre]");
     if (!rej) return; // espace limité : ni clubs, ni votes, ni réglages
     rej.addEventListener("submit", function (e) {
@@ -5318,7 +5408,10 @@
   function deconnexion(retour) {
     var s = session();
     if (s) api("logout", { token: s.token }).catch(function () {});
-    stockage(CLE_SESSION, null);
+    oublierSession(retour);
+  }
+  function oublierSession(retour) {
+    garderSession(null);
     ACCES = null;
     naviguer(typeof retour === "string" ? "/mon-espace?retour=" + encodeURIComponent(retour) : "/mon-espace", true);
   }

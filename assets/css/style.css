@@ -1327,6 +1327,12 @@ tr.total td {
   text-align: center;
   font-weight: 900;
 }
+.bloc .code-saisie {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  letter-spacing: 6px;
+}
 
 /* ----------------------------------------------------------- Équipe */
 .portrait {
