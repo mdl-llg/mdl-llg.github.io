@@ -140,6 +140,7 @@ function ics(d) {
     String(x || "")
       .replace(/([\\;,])/g, "\\$1")
       .replace(/\r?\n/g, "\\n");
+  const jourOk = (s) => /^\d{4}-\d{2}-\d{2}/.test(s || "") && !isNaN(new Date(String(s).slice(0, 10) + "T12:00:00Z"));
   const jour = (s) => String(s).slice(0, 10).replace(/-/g, "");
   const plus = (s, n) => {
     const x = new Date(String(s).slice(0, 10) + "T12:00:00Z");
@@ -186,7 +187,8 @@ function ics(d) {
     "END:VTIMEZONE"
   ];
   publie(d.agenda)
-    .filter((a) => /^\d{4}-\d{2}-\d{2}/.test(a.date_debut || ""))
+    .filter((a) => jourOk(a.date_debut))
+    .map((a) => (a.date_fin && !jourOk(a.date_fin) ? { ...a, date_fin: "" } : a))
     .forEach((a) => {
       const hd = /^\d{2}:\d{2}/.test(a.heure_debut || "") ? a.heure_debut.slice(0, 5) : "";
       let quand;
@@ -244,15 +246,12 @@ async function lireContenu() {
 }
 
 fs.rmSync(SORTIE, { recursive: true, force: true });
-fs.cpSync(RACINE, SORTIE, {
-  recursive: true,
-  filter: (f) => {
-    const r = path.relative(RACINE, f).split(path.sep)[0];
-    return (
-      ![".git", ".github", "outils", "_site", "node_modules", "README.md"].includes(r) && path.resolve(f) !== SORTIE
-    );
-  }
-});
+fs.mkdirSync(SORTIE, { recursive: true });
+/* Un élément à la fois : Node refuse de copier le dépôt entier dans « _site », qui est à l'intérieur. */
+const EXCLUS = [".git", ".github", "outils", "_site", "node_modules", "README.md"];
+fs.readdirSync(RACINE)
+  .filter((n) => !EXCLUS.includes(n) && path.join(RACINE, n) !== SORTIE)
+  .forEach((n) => fs.cpSync(path.join(RACINE, n), path.join(SORTIE, n), { recursive: true }));
 fs.writeFileSync(path.join(SORTIE, ".nojekyll"), "");
 let d;
 try {
