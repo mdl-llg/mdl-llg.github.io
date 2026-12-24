@@ -3156,7 +3156,6 @@
       '</h1><p class="hero__accroche">' +
       esc(reglage("accueil_accroche", "Par les élèves, pour les élèves, depuis 2013.")) +
       "</p>" +
-      prochainRendezVous(dates[0]) +
       '<button class="hero__video" type="button" data-video><span class="hero__lecture" aria-hidden="true"></span><span class="texte-video">' +
       esc(reglage("accueil_video_texte", "La MDL en 3 minutes")) +
       "</span></button>" +
@@ -3219,23 +3218,6 @@
       '">J\'adhère</a><a class="bouton bouton--secondaire" href="' +
       lien("/aide") +
       '">Pourquoi adhérer ?</a></div></div></div></section>'
-    );
-  }
-
-  /** Sur l'accueil, la prochaine date est visible sans faire défiler la page. */
-  function prochainRendezVous(d) {
-    if (!d) return "";
-    var dt = enDate(d.date_debut);
-    return (
-      '<a class="hero__prochain" href="' +
-      lien(urlDate(d)) +
-      '"><span class="hero__prochain-jour"><strong>' +
-      dt.getDate() +
-      "</strong>" +
-      MOIS_COURT[dt.getMonth()] +
-      '</span><span><small>Prochain rendez-vous</small><strong class="hero__prochain-titre">' +
-      esc(d.titre) +
-      "</strong></span></a>"
     );
   }
 
