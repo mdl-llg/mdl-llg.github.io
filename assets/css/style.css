@@ -4004,47 +4004,7 @@ main > * {
   background: var(--rose);
 }
 
-/* ---- 3.7 : prochain rendez-vous sur la photo d'accueil, formulaires, cibles tactiles ---- */
-.hero__prochain {
-  display: flex;
-  width: fit-content;
-  align-items: center;
-  gap: 16px;
-  max-width: 100%;
-  margin: 0 0 24px;
-  padding: 10px 18px 10px 10px;
-  border-radius: var(--rayon);
-  background: #fff;
-  color: var(--nuit);
-  text-decoration: none;
-  line-height: 1.25;
-}
-.hero__prochain:hover {
-  background: var(--ciel);
-  color: var(--nuit);
-}
-.hero__prochain-jour {
-  flex: none;
-  min-width: 56px;
-  padding: 6px 8px;
-  border-radius: 4px;
-  background: var(--rose);
-  text-align: center;
-  font-size: 13px;
-}
-.hero__prochain-jour strong {
-  display: block;
-  font-size: 24px;
-  line-height: 1;
-}
-.hero__prochain small {
-  display: block;
-  font-size: 13px;
-  color: var(--texte-discret);
-}
-.hero__prochain-titre {
-  font-size: 17px;
-}
+/* ---- 3.7 : formulaires, cibles tactiles ---- */
 .formulaire__rgpd {
   margin: 0;
   font-weight: 400;
@@ -4052,5 +4012,29 @@ main > * {
 @media (max-width: 759px) {
   .filtre {
     min-height: 40px;
+  }
+}
+
+/* ------------------------------------------------------------ aperçu ouvert depuis l'Espace élus */
+.apercu-elus {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--rose);
+  color: var(--nuit);
+  border: 2px solid var(--nuit);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+@media (min-width: 900px) {
+  .apercu-elus {
+    bottom: 20px;
   }
 }

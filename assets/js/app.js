@@ -109,6 +109,28 @@
     })[0];
     return r && r.valeur !== "" ? r.valeur : defaut || "";
   }
+  /** Crédit de la grande photo : vidé par un élu, il disparaît (avant, le nom d'origine revenait sous une autre photo). */
+  function creditAccueil() {
+    var pose = (DATA.reglages || []).some(function (x) {
+      return x.cle === "accueil_photo_credit";
+    });
+    return reglage("accueil_photo_credit", pose ? "" : "Photo : Antoine Dupierre");
+  }
+  /** Texte annuel changé dans l'Espace élus : une ligne par élément, « premier | second ». Vide : le texte d'origine. */
+  function lignesReglage(cle, defaut) {
+    var v = String(reglage(cle)).trim();
+    if (!v) return defaut;
+    return v
+      .split(/\r?\n/)
+      .filter(function (l) {
+        return l.trim();
+      })
+      .map(function (l) {
+        if (typeof defaut[0] === "string") return l.trim();
+        var i = l.indexOf("|");
+        return i < 0 ? ["", l.trim()] : [l.slice(0, i).trim(), l.slice(i + 1).trim()];
+      });
+  }
   /* Lien Drive → image affichable */
   function image(url, largeur) {
     if (!url) return "";
@@ -342,6 +364,51 @@
     return t + "</tbody></table></div>";
   }
 
+  /* ================================================================ Aperçu depuis l'Espace élus */
+  /* « Aperçu » dans l'Espace élus ouvre le site avec ?apercu : le changement, gardé dans ce navigateur seulement, est
+     posé par-dessus le contenu. Rien n'est envoyé ni enregistré, et personne d'autre ne le voit. */
+  var APERCU = null;
+  (function () {
+    if (!/[?&]apercu\b/.test(location.search)) return;
+    var a = stockage("mdl-apercu");
+    if (a && a.onglet && Date.now() - a.t < 3600000) APERCU = a;
+  })();
+  function avecApercu(d) {
+    if (!APERCU || !d) return d;
+    d = JSON.parse(JSON.stringify(d));
+    var liste = (d[APERCU.onglet] = d[APERCU.onglet] || []);
+    (APERCU.lignes || []).forEach(function (l) {
+      var cles = Object.keys(l.avant || {}).filter(function (k) {
+        return k !== "ordre" && k !== "publie";
+      });
+      // La ligne la plus proche de celle qui a été ouverte (le contenu public ne porte pas de numéro de ligne).
+      var mieux = -1,
+        note = 0;
+      if (cles.length)
+        liste.forEach(function (o, i) {
+          var n = cles.filter(function (k) {
+            return String(o[k] == null ? "" : o[k]) === String(l.avant[k] == null ? "" : l.avant[k]);
+          }).length;
+          if (String(o[APERCU.principal]) !== String(l.avant[APERCU.principal])) n -= 100;
+          if (n > note) {
+            note = n;
+            mieux = i;
+          }
+        });
+      if (mieux >= 0) liste[mieux] = Object.assign({}, liste[mieux], l.apres);
+      else liste.push(Object.assign({}, l.apres));
+    });
+    return d;
+  }
+  function bandeauApercu() {
+    if (!APERCU) return;
+    var b = document.createElement("p");
+    b.className = "apercu-elus";
+    b.setAttribute("role", "status");
+    b.innerHTML = "<strong>Aperçu.</strong> Rien n’est encore en ligne : reviens dans l’Espace élus pour enregistrer.";
+    document.body.appendChild(b);
+  }
+
   /* ================================================================ Données */
   function chargerContenu() {
     if (!API) return Promise.reject(new Error("Adresse de l'API absente de config.js"));
@@ -386,6 +453,7 @@
     var sans = function (x) {
       return JSON.stringify(Object.assign({}, x, { genere: "" }));
     };
+    d = avecApercu(d);
     if (!DATA || sans(DATA) === sans(d)) return;
     var saisie = Array.prototype.some.call(
       document.querySelectorAll("#contenu input, #contenu textarea"),
@@ -1521,7 +1589,7 @@
           "2011",
           "La loi permet aux lycéens de plus de 16 ans de diriger une association ; des élèves créent l'association Musica"
         ],
-        ["Décembre 2013", "Naissance de la MDL, qui reprend les fonds du foyer socio-éducatif et intègre Musica", 1],
+        ["Décembre 2013", "Naissance de la MDL, qui reprend les fonds du foyer socio-éducatif et intègre Musica"],
         ["2014", "Premier numéro du Capharnaüm et première grande soirée annuelle du lycée"],
         ["2019", "Première édition de LLG Got Talent"],
         ["2023-2024", "La MDL fête ses dix ans avec ses anciens présidents"],
@@ -1533,9 +1601,17 @@
         '<ol class="frise' +
         (compacte ? " frise--compacte" : "") +
         '">' +
-        f
+        lignesReglage("frise_dates", f)
           .map(function (x) {
-            return '<li class="' + (x[2] ? "fort" : "") + '"><strong>' + esc(x[0]) + "</strong>" + esc(x[1]) + "</li>";
+            return (
+              '<li class="' +
+              (/naissance de la mdl/i.test(x[1]) ? "fort" : "") +
+              '"><strong>' +
+              esc(x[0]) +
+              "</strong>" +
+              esc(x[1]) +
+              "</li>"
+            );
           })
           .join("") +
         "</ol>"
@@ -1762,7 +1838,7 @@
       ];
       return (
         '<ol class="annee-mdl">' +
-        e
+        lignesReglage("calendrier_mdl", e)
           .map(function (x) {
             return '<li class="etape"><strong>' + esc(x[0]) + "</strong><span>" + esc(x[1]) + "</span></li>";
           })
@@ -1781,7 +1857,9 @@
             '" target="_blank" rel="noopener" download>Télécharger les statuts (PDF)</a>'
           : '<span class="note">Le PDF des statuts sera bientôt disponible ici.</span>';
       return (
-        '<div class="telechargement"><p><strong>Statuts de la Maison des Lycéens de Louis-le-Grand</strong><br><span class="note">Version en vigueur, approuvée par l\'assemblée générale du 24 mai 2022</span></p>' +
+        '<div class="telechargement"><p><strong>Statuts de la Maison des Lycéens de Louis-le-Grand</strong><br><span class="note">' +
+        esc(reglage("statuts_version", "Version en vigueur, approuvée par l'assemblée générale du 24 mai 2022")) +
+        "</span></p>" +
         bouton +
         "</div>"
       );
@@ -1802,7 +1880,7 @@
       ];
       return (
         '<div class="chiffres-rapport">' +
-        c
+        lignesReglage("rapport_chiffres", c)
           .map(function (x) {
             return '<div class="chiffre"><strong>' + esc(x[0]) + "</strong><span>" + esc(x[1]) + "</span></div>";
           })
@@ -1828,13 +1906,13 @@
       ];
       return (
         '<div class="deux-colonnes"><div class="colonne-bilan"><h3>Nos réussites</h3><ul>' +
-        ok
+        lignesReglage("rapport_reussites", ok)
           .map(function (x) {
             return "<li>" + esc(x) + "</li>";
           })
           .join("") +
         '</ul></div><div class="colonne-bilan colonne-bilan--rose"><h3>Ce que nous allons améliorer</h3><ul>' +
-        amel
+        lignesReglage("rapport_ameliorer", amel)
           .map(function (x) {
             return "<li>" + esc(x) + "</li>";
           })
@@ -3160,9 +3238,7 @@
       esc(reglage("accueil_video_texte", "La MDL en 3 minutes")) +
       "</span></button>" +
       '</div><span class="hero__defiler" aria-hidden="true"></span>' +
-      (reglage("accueil_photo_credit", "Photo : Antoine Dupierre")
-        ? '<span class="hero__credit">' + esc(reglage("accueil_photo_credit", "Photo : Antoine Dupierre")) + "</span>"
-        : "") +
+      (creditAccueil() ? '<span class="hero__credit">' + esc(creditAccueil()) + "</span>" : "") +
       "</section>" +
       (actus.length
         ? '<section class="section"><div class="conteneur"><div class="section__tete">' +
@@ -4207,6 +4283,9 @@
     var sections = (DATA.sections || [])
       .filter(function (s) {
         return s.club === slug;
+      })
+      .map(function (s) {
+        return s.slug ? s : Object.assign({}, s, { slug: slugTitre(s.titre) }); // ajoutée sans adresse
       })
       .sort(parOrdre);
     var pubs = (DATA.publications || []).filter(function (p) {
@@ -5768,7 +5847,7 @@
     m.querySelector("button").focus();
   }
   function compter() {
-    if (!CONFIG.GOATCOUNTER) return;
+    if (!CONFIG.GOATCOUNTER || APERCU) return;
     try {
       navigator.sendBeacon(
         CONFIG.GOATCOUNTER + "?p=" + encodeURIComponent(cheminCourant()) + "&r=" + encodeURIComponent(document.referrer)
@@ -5825,9 +5904,10 @@
   })();
   chargerContenu()
     .then(function (d) {
-      DATA = d;
+      DATA = avecApercu(d);
       rendreEntete();
       afficher();
+      bandeauApercu();
     })
     .catch(function () {
       document.getElementById("contenu").innerHTML =

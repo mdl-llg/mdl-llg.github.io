@@ -242,6 +242,7 @@
     "adherents",
     "tresorerie",
     "lister",
+    "site-etat",
     "acces",
     "etat",
     "evenement-fiche",
@@ -264,6 +265,8 @@
           [
             "guide-contexte",
             "historique",
+            "site-chercher",
+            "site-reglages",
             "schema",
             "newsletter",
             "newsletter-sources",
@@ -656,6 +659,10 @@
   function ouvrirFenetre(html) {
     if (fenetre.hidden) avantFenetre = document.activeElement;
     saisieFenetre = false;
+    // Les messages déjà lus ne cachent pas les boutons de la fenêtre.
+    $$("#messages .message--ok").forEach(function (m) {
+      m.remove();
+    });
     fenetre.innerHTML =
       '<div class="fenetre__fond" data-fermer></div><div class="fenetre__boite" role="dialog" aria-modal="true">' +
       '<button class="fenetre__fermer" data-fermer aria-label="Fermer">×</button>' +
@@ -833,8 +840,10 @@
   /* ================================================================== tableaux génériques */
 
   function chargerSchema() {
-    if (etat.schema) return Promise.resolve(etat.schema);
+    if (etat.schema && !etat.schemaPerime) return Promise.resolve(etat.schema);
     return api("schema").then(function (r) {
+      etat.schemaPerime = false;
+      etat.adresses = r.adresses || [];
       etat.schema = {};
       r.onglets.forEach(function (o) {
         etat.schema[o.cle] = o;
@@ -843,13 +852,143 @@
     });
   }
 
+  /** Colonnes dont le texte est mis en forme sur le site : elles ont une barre d'outils et un aperçu. */
+  var TEXTES_RICHES = [
+    "actualites.corps",
+    "evenements.description",
+    "clubs.description",
+    "sections.corps",
+    "pages.corps",
+    "faq.reponse",
+    "annees.faits",
+    "formulaires.intro"
+  ];
+  /** Blocs que le site remplit tout seul, à poser sur une ligne à eux : [code, nom]. */
+  var BLOCS_SITE = [
+    ["video", "La vidéo de présentation"],
+    ["chiffres", "Les grands chiffres"],
+    ["adherer", "L’encadré « Adhère à la MDL »"],
+    ["adherer-bouton", "Le bouton d’adhésion HelloAsso"],
+    ["frise", "Les grandes dates"],
+    ["equipe", "Les élus de l’année"],
+    ["bureaux", "Tous les bureaux depuis 2013"],
+    ["principes", "Les quatre principes de la MDL"],
+    ["mdl-cvl", "La comparaison MDL et CVL"],
+    ["organigramme", "L’organigramme"],
+    ["fonctionnement", "Le fonctionnement en six cartes"],
+    ["annee-mdl", "L’année mois par mois"],
+    ["statuts", "Le téléchargement des statuts"],
+    ["documents", "La liste des documents"],
+    ["budget-camemberts", "Le budget en graphiques"],
+    ["budget-tableau", "Le tableau du budget"],
+    ["rapport-chiffres", "Les chiffres du rapport annuel"],
+    ["rapport-bilan", "Le bilan du rapport annuel"],
+    ["annees", "Les années de la MDL"],
+    ["portes-archives", "L’entrée des archives"],
+    ["archives-evenements", "Les événements passés"],
+    ["archives-journaux", "Les journaux"],
+    ["newsletters", "Les newsletters envoyées"],
+    ["presse", "Les articles de presse"],
+    ["logos", "Les logos à télécharger"],
+    ["plan", "Le plan du lycée"],
+    ["pleine-page", "Page en pleine largeur (réglage)"],
+    ["aside:newsletter", "L’aperçu de la newsletter, à droite"],
+    ["aside:frise", "Les grandes dates, à droite"],
+    ["directeur-publication", "La direction de la publication"]
+  ];
+  function nomBloc(code) {
+    var x = BLOCS_SITE.filter(function (b) {
+      return b[0] === code;
+    })[0];
+    if (x) return x[1];
+    if (/^form:/.test(code)) return "Formulaire « " + nomChoix("questions", "formulaire", code.slice(5)) + " »";
+    if (/^cartes:/.test(code)) return "Les pages de cette rubrique, en cartes";
+    if (/^agenda:/.test(code)) return "Les prochaines dates de ce sujet";
+    return "";
+  }
+  /** Nom affiché d'une valeur de menu déroulant (« bal-de-noel » → « Bal de Noël »). */
+  function nomChoix(onglet, colonne, valeur) {
+    var def = etat.schema && etat.schema[onglet];
+    var c =
+      def &&
+      def.cols.filter(function (x) {
+        return x.cle === colonne;
+      })[0];
+    var p = ((c && c.choix) || []).filter(function (x) {
+      return Array.isArray(x) && String(x[0]) === String(valeur);
+    })[0];
+    return p ? p[1] : String(valeur == null ? "" : valeur);
+  }
+
+  /** Adresse affichable d'une image (lien Drive ou fichier du site). */
+  function adresseImage(url) {
+    url = String(url || "").trim();
+    var m = url.match(/(?:\/d\/|id=)([\w-]{20,})/);
+    if (m && /google\.com/.test(url)) return "https://lh3.googleusercontent.com/d/" + m[1] + "=w400";
+    if (/^https:\/\//.test(url)) return url;
+    return url ? "/" + url.replace(/^\/+/, "") : "";
+  }
+
+  function barreTexte(id, blocs) {
+    var b = function (action, texte, nom) {
+      return '<button type="button" data-mise="' + action + '" aria-label="' + nom + '">' + texte + "</button>";
+    };
+    return (
+      '<div class="outils-texte" data-pour="' +
+      id +
+      '">' +
+      b("titre", "Sous-titre", "Mettre en sous-titre") +
+      b("gras", "<strong>Gras</strong>", "Mettre en gras") +
+      b("italique", "<em>Italique</em>", "Mettre en italique") +
+      b("liste", "Liste", "Faire une liste") +
+      b("lien", "Lien", "Ajouter un lien") +
+      (blocs
+        ? '<select data-bloc aria-label="Insérer un bloc"><option value="">Insérer un bloc…</option>' +
+          '<optgroup label="Formulaires">' +
+          ((etat.schema.questions && etat.schema.questions.cols[0].choix) || [])
+            .map(function (x) {
+              return '<option value="form:' + esc(x[0]) + '">' + esc(x[1]) + "</option>";
+            })
+            .join("") +
+          '</optgroup><optgroup label="Blocs du site">' +
+          BLOCS_SITE.map(function (x) {
+            return '<option value="' + x[0] + '">' + esc(x[1]) + "</option>";
+          }).join("") +
+          "</optgroup></select>"
+        : "") +
+      '<button type="button" class="outils-texte__voir" data-mise="voir" aria-pressed="false">Aperçu</button></div>' +
+      '<div class="outils-lien" hidden><div class="champ"><label>Texte affiché<input type="text" data-lien-texte></label></div>' +
+      '<div class="champ"><label>Une page du site<select data-lien-page>' +
+      optionsPages() +
+      '</select></label></div><div class="champ"><label>ou une adresse<input type="text" inputmode="url" placeholder="https://…" data-lien-url></label></div>' +
+      '<div class="actions"><button type="button" class="bouton" data-lien-ok>Insérer le lien</button><button type="button" class="lien" data-lien-non>Annuler</button></div></div>'
+    );
+  }
+  function optionsPages() {
+    return (
+      '<option value="">Choisir…</option>' +
+      (etat.adresses || [])
+        .map(function (x) {
+          return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + "</option>";
+        })
+        .join("")
+    );
+  }
+
   function champ(c, v) {
     var id = "c-" + c.cle;
     var lab =
       '<label for="' + id + '">' + esc(c.titre) + (c.requis ? ' <span class="requis">*</span>' : "") + "</label>";
-    var aide = c.aide ? "<small>" + esc(c.aide) + "</small>" : "";
+    var aide = c.aide ? '<small id="' + id + '-aide">' + esc(c.aide) + "</small>" : "";
     var val = v == null ? "" : String(v);
-    var attr = ' id="' + id + '" name="' + esc(c.cle) + '"' + (c.requis ? " required" : "");
+    var attr =
+      ' id="' +
+      id +
+      '" name="' +
+      esc(c.cle) +
+      '"' +
+      (c.requis ? " required" : "") +
+      (aide ? ' aria-describedby="' + id + '-aide"' : "");
     var entree;
     if (c.type === "case" || c.cle === "publie") {
       return (
@@ -863,8 +1002,20 @@
         "</div>"
       );
     }
-    if (c.type === "long" || c.grand) entree = "<textarea" + attr + ' rows="5">' + esc(val) + "</textarea>";
-    else if (c.choix && c.choix.length) {
+    if (/^(paires|liste)/.test(c.type))
+      return '<div class="champ">' + lab + aide + champLignes(c, val, attr) + "</div>";
+    if (c.type === "long" || c.grand)
+      entree =
+        (c.riche ? barreTexte(id, c.blocs) : "") +
+        "<textarea" +
+        attr +
+        ' rows="' +
+        (c.riche && c.grand ? 14 : 5) +
+        '">' +
+        esc(val) +
+        "</textarea>" +
+        (c.riche ? '<div class="apercu-texte" hidden></div>' : "");
+    else if (c.choix && (c.choix.length || c.plage)) {
       // Un choix est soit un texte, soit [valeur enregistrée, texte affiché].
       var paires = c.choix.map(function (x) {
         return Array.isArray(x) ? x : [x, x];
@@ -872,18 +1023,51 @@
       var connu = paires.some(function (x) {
         return String(x[0]) === val || String(x[1]) === val;
       });
+      var options = paires
+        .map(function (x) {
+          var choisi = !c.plusieurs && (String(x[0]) === val || String(x[1]) === val);
+          return '<option value="' + esc(x[0]) + '"' + (choisi ? " selected" : "") + ">" + esc(x[1]) + "</option>";
+        })
+        .join("");
+      if (c.plusieurs)
+        entree =
+          '<div class="etiquettes" data-etiquettes><input type="hidden"' +
+          attr +
+          ' value="' +
+          esc(val) +
+          '"><ul></ul><select aria-label="Ajouter : ' +
+          esc(c.titre) +
+          '"><option value="">Ajouter…</option>' +
+          options +
+          "</select></div>";
+      else
+        entree =
+          "<select" +
+          attr +
+          (c.autre ? " data-autre" : "") +
+          '><option value=""></option>' +
+          options +
+          (val && !connu ? '<option value="' + esc(val) + '" selected>' + esc(val) + "</option>" : "") +
+          (c.autre ? '<option value="__autre">Autre (à écrire)…</option>' : "") +
+          "</select>";
+    } else if (c.type === "photo" || c.type === "image" || c.televerser) {
+      var src = adresseImage(val);
       entree =
-        "<select" +
+        '<div class="champ-photo" data-photo><img alt="" ' +
+        (src ? 'src="' + esc(src) + '"' : "hidden") +
+        '><div><input type="file" accept="image/jpeg,image/png,image/webp" class="televerser" aria-label="Choisir une image pour « ' +
+        esc(c.titre) +
+        ' »" data-action="' +
+        (c.televerser || "photo") +
+        '" data-pour="' +
+        id +
+        '"><button type="button" class="lien" data-retirer-photo' +
+        (val ? "" : " hidden") +
+        '>Retirer l’image</button><details class="replie"><summary>ou coller un lien</summary><input type="text" inputmode="url"' +
         attr +
-        '><option value=""></option>' +
-        paires
-          .map(function (x) {
-            var choisi = String(x[0]) === val || String(x[1]) === val;
-            return '<option value="' + esc(x[0]) + '"' + (choisi ? " selected" : "") + ">" + esc(x[1]) + "</option>";
-          })
-          .join("") +
-        (val && !connu ? '<option value="' + esc(val) + '" selected>' + esc(val) + "</option>" : "") +
-        "</select>";
+        ' value="' +
+        esc(val) +
+        '"><small>Un lien Google Drive partagé avec « Tous les utilisateurs disposant du lien » convient.</small></details></div></div>';
     } else {
       var type =
         {
@@ -892,14 +1076,10 @@
           dateheure: "datetime-local",
           nombre: "number",
           euros: "number",
-          ordre: "number",
-          email: "email",
-          lien: "url",
-          photo: "url",
-          image: "url"
+          email: "email"
         }[c.type] || "text";
       if (type === "date") val = val.slice(0, 10);
-      if (type === "datetime-local") val = val.slice(0, 16);
+      if (type === "datetime-local") val = val.length === 10 ? val + "T00:00" : val.slice(0, 16);
       entree =
         '<input type="' +
         type +
@@ -909,16 +1089,406 @@
         esc(val) +
         '"' +
         (type === "number" ? ' step="any"' : "") +
+        (c.type === "lien"
+          ? ' inputmode="url" placeholder="' + (c.interne ? "/clubs ou https://…" : "https://…") + '"'
+          : "") +
         ">";
-      if (c.type === "photo" || c.type === "image" || c.televerser)
+      if (c.interne)
         entree +=
-          '<input type="file" accept="image/jpeg,image/png,image/webp" class="televerser" aria-label="Choisir une image" data-action="' +
-          (c.televerser || "photo") +
-          '" data-pour="' +
+          '<select class="choix-page" data-page-pour="' +
           id +
-          '">';
+          '" aria-label="Choisir une page du site pour « ' +
+          esc(c.titre) +
+          ' »">' +
+          optionsPages().replace("Choisir…", "Choisir une page du site…") +
+          "</select>";
     }
     return '<div class="champ">' + lab + entree + aide + "</div>";
+  }
+
+  /** Liste de phrases, ou de couples « premier | second », une par ligne : un petit tableau à remplir. */
+  function champLignes(c, val, attr) {
+    var titres = c.type.indexOf(":") > 0 ? c.type.slice(c.type.indexOf(":") + 1).split("|") : ["Texte"];
+    return (
+      '<div class="lignes-edit" data-lignes="' +
+      esc(titres.join("|")) +
+      '"><textarea hidden' +
+      attr +
+      ">" +
+      esc(val) +
+      '</textarea><ol></ol><button type="button" class="bouton bouton--clair" data-plus>+ Ajouter une ligne</button></div>'
+    );
+  }
+  function brancherLignes(boite) {
+    var source = $("textarea", boite);
+    var titres = boite.getAttribute("data-lignes").split("|");
+    var ol = $("ol", boite);
+    var garder = function () {
+      source.value = $$("li", ol)
+        .map(function (li) {
+          var v = $$("input", li).map(function (x) {
+            return x.value.replace(/\|/g, "/").trim();
+          });
+          return v.join("").length ? v.join(" | ") : "";
+        })
+        .filter(Boolean)
+        .join("\n");
+      source.dispatchEvent(new window.Event("input", { bubbles: true }));
+    };
+    var ajouter = function (texte) {
+      var i = titres.length > 1 ? texte.indexOf("|") : -1;
+      var v = titres.length > 1 ? (i < 0 ? ["", texte] : [texte.slice(0, i), texte.slice(i + 1)]) : [texte];
+      var li = document.createElement("li");
+      li.className = titres.length > 1 ? "deux" : "";
+      li.innerHTML =
+        v
+          .map(function (x, k) {
+            return '<input type="text" aria-label="' + esc(titres[k]) + '" value="' + esc(x.trim()) + '">';
+          })
+          .join("") +
+        '<span class="lignes-edit__outils"><button type="button" data-haut aria-label="Monter">↑</button><button type="button" data-bas aria-label="Descendre">↓</button><button type="button" data-moins aria-label="Retirer cette ligne">×</button></span>';
+      ol.appendChild(li);
+      return li;
+    };
+    source.value.split("\n").forEach(function (l) {
+      if (l.trim()) ajouter(l);
+    });
+    ol.addEventListener("input", garder);
+    ol.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      var li = b && b.closest("li");
+      if (!li) return;
+      if (b.hasAttribute("data-moins")) li.remove();
+      else deplacer(li, b.hasAttribute("data-haut") ? -1 : 1);
+      if (document.contains(b)) b.focus();
+      garder();
+    });
+    $("[data-plus]", boite).addEventListener("click", function () {
+      $("input", ajouter("")).focus();
+    });
+  }
+  /** Monte (-1) ou descend (1) un élément parmi ses frères de même type. */
+  function deplacer(n, sens) {
+    var voisin = sens < 0 ? n.previousElementSibling : n.nextElementSibling;
+    if (voisin) n.parentNode.insertBefore(n, sens < 0 ? voisin : voisin.nextElementSibling);
+  }
+
+  /** Même mise en forme que le site (function md de app.js : un test vérifie que les deux restent identiques). */
+  function apercuTexte(texte) {
+    var enLigne = function (t) {
+      return esc(t)
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<span class="faux-lien">$1</span>')
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[\s(«])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+    };
+    var lignes = String(texte || "")
+      .replace(/\r/g, "")
+      .split("\n");
+    var html = [];
+    var i = 0;
+    var prendre = function (re) {
+      var res = [];
+      while (i < lignes.length && re.test(lignes[i])) res.push(lignes[i++]);
+      return res;
+    };
+    while (i < lignes.length) {
+      var l = lignes[i];
+      var m;
+      if (!l.trim()) i++;
+      else if ((m = l.trim().match(/^\[([a-z0-9-]+(?::[a-z0-9:-]+)?)\]$/))) {
+        var nom = nomBloc(m[1]);
+        html.push(
+          '<p class="bloc-site' +
+            (nom ? "" : " bloc-site--inconnu") +
+            '">' +
+            esc(nom || "Bloc inconnu : [" + m[1] + "]. Il ne s’affichera pas.") +
+            "</p>"
+        );
+        i++;
+      } else if ((m = l.match(/^(#{1,4})\s+(.*)$/))) {
+        var n = Math.min(4, Math.max(2, m[1].length));
+        html.push("<h" + n + ">" + enLigne(m[2]) + "</h" + n + ">");
+        i++;
+      } else if (/^\s*\|/.test(l)) {
+        var rangs = prendre(/^\s*\|/).filter(function (r) {
+          return !/^\s*\|[\s:|-]+\|?\s*$/.test(r);
+        });
+        html.push(
+          '<div class="defile"><table class="table">' +
+            rangs
+              .map(function (r, k) {
+                return (
+                  "<tr>" +
+                  r
+                    .trim()
+                    .replace(/^\||\|$/g, "")
+                    .split("|")
+                    .map(function (x) {
+                      return (k ? "<td>" : "<th>") + enLigne(x.trim()) + (k ? "</td>" : "</th>");
+                    })
+                    .join("") +
+                  "</tr>"
+                );
+              })
+              .join("") +
+            "</table></div>"
+        );
+      } else if (/^>/.test(l))
+        html.push(
+          "<blockquote>" +
+            apercuTexte(
+              prendre(/^>/)
+                .map(function (x) {
+                  return x.replace(/^>\s?/, "");
+                })
+                .join("\n")
+            ) +
+            "</blockquote>"
+        );
+      else if (/^\s*[-*]\s+/.test(l) || /^\s*\d+[.)]\s+/.test(l)) {
+        var num = !/^\s*[-*]\s+/.test(l);
+        var puce = num ? /^\s*\d+[.)]\s+/ : /^\s*[-*]\s+/;
+        html.push(
+          (num ? "<ol>" : "<ul>") +
+            prendre(puce)
+              .map(function (x) {
+                return "<li>" + enLigne(x.replace(puce, "")) + "</li>";
+              })
+              .join("") +
+            (num ? "</ol>" : "</ul>")
+        );
+      } else {
+        var p = [];
+        while (
+          i < lignes.length &&
+          lignes[i].trim() &&
+          !/^(#|\||>|\s*[-*]\s|\s*\d+[.)]\s|\[[a-z0-9-]+(:[a-z0-9:-]+)?\]$)/.test(lignes[i].trim())
+        )
+          p.push(lignes[i++]);
+        if (p.length) html.push("<p>" + enLigne(p.join(" ")) + "</p>");
+        else i++;
+      }
+    }
+    return html.join("");
+  }
+
+  function brancherTexte(barre) {
+    var zone = document.getElementById(barre.getAttribute("data-pour"));
+    var panneau = barre.nextElementSibling;
+    var vueTexte = zone.nextElementSibling;
+    var change = function () {
+      zone.dispatchEvent(new window.Event("input", { bubbles: true }));
+    };
+    /** Remplace la sélection ; `dedans` : ce qui reste sélectionné, pour continuer à écrire. */
+    var remplacer = function (debut, fin, texte, selDebut, selFin) {
+      zone.focus();
+      zone.setSelectionRange(debut, fin);
+      // execCommand garde le Ctrl+Z du navigateur ; sinon, on remplace directement.
+      var fait = false;
+      try {
+        fait = document.execCommand("insertText", false, texte);
+      } catch (e) {
+        fait = false;
+      }
+      if (!fait) zone.setRangeText(texte, debut, fin, "end");
+      zone.setSelectionRange(selDebut, selFin);
+      change();
+    };
+    var entourer = function (signe, exemple) {
+      var a = zone.selectionStart;
+      var b = zone.selectionEnd;
+      var t = zone.value.slice(a, b);
+      var net = t.trim();
+      if (net) a += t.indexOf(net);
+      var x = net || exemple;
+      remplacer(a, a + net.length, signe + x + signe, a + signe.length, a + signe.length + x.length);
+    };
+    /** Met un signe devant chaque ligne choisie, ou l'enlève s'il y est déjà. */
+    var devant = function (signe, exemple) {
+      var a = zone.value.lastIndexOf("\n", zone.selectionStart - 1) + 1;
+      var b = zone.value.indexOf("\n", zone.selectionEnd);
+      if (b < 0) b = zone.value.length;
+      var t = zone.value.slice(a, b);
+      var tous = t.split("\n").every(function (l) {
+        return !l.trim() || l.indexOf(signe) === 0;
+      });
+      var x = !t.trim()
+        ? signe + exemple
+        : t
+            .split("\n")
+            .map(function (l) {
+              if (!l.trim()) return l;
+              return tous ? l.slice(signe.length) : signe + l.replace(/^(#{1,4}|-)\s+/, "");
+            })
+            .join("\n");
+      remplacer(a, b, x, t.trim() ? a : a + signe.length, a + x.length);
+    };
+    var fermerLien = function () {
+      panneau.hidden = true;
+      zone.focus();
+    };
+    barre.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-mise]");
+      if (!b) return;
+      var quoi = b.getAttribute("data-mise");
+      if (quoi === "voir") {
+        var voir = vueTexte.hidden;
+        vueTexte.innerHTML = voir ? apercuTexte(zone.value) || "<p>Rien à montrer.</p>" : "";
+        vueTexte.hidden = !voir;
+        zone.hidden = voir;
+        panneau.hidden = true;
+        b.setAttribute("aria-pressed", String(voir));
+        b.textContent = voir ? "Reprendre l’écriture" : "Aperçu";
+        $$("button:not(.outils-texte__voir), select", barre).forEach(function (x) {
+          x.disabled = voir;
+        });
+        return;
+      }
+      if (quoi === "gras") entourer("**", "texte en gras");
+      if (quoi === "italique") entourer("*", "texte en italique");
+      if (quoi === "titre") devant("## ", "Sous-titre");
+      if (quoi === "liste") devant("- ", "Premier point");
+      if (quoi === "lien") {
+        $("[data-lien-texte]", panneau).value = zone.value.slice(zone.selectionStart, zone.selectionEnd);
+        panneau.hidden = !panneau.hidden;
+        if (!panneau.hidden) $("[data-lien-texte]", panneau).focus();
+      }
+    });
+    var bloc = $("[data-bloc]", barre);
+    if (bloc)
+      bloc.addEventListener("change", function () {
+        if (!bloc.value) return;
+        var a = zone.selectionEnd;
+        var t = "\n\n[" + bloc.value + "]\n\n";
+        remplacer(a, a, t, a + t.length, a + t.length);
+        bloc.value = "";
+      });
+    $("[data-lien-non]", panneau).addEventListener("click", fermerLien);
+    $("[data-lien-ok]", panneau).addEventListener("click", function () {
+      var page = $("[data-lien-page]", panneau);
+      var url = $("[data-lien-url]", panneau).value.trim() || page.value;
+      if (/^www\./i.test(url)) url = "https://" + url;
+      if (!/^(https:\/\/|\/|mailto:)/.test(url))
+        return message("Choisis une page, ou colle une adresse qui commence par https://", "erreur");
+      var texte =
+        $("[data-lien-texte]", panneau).value.trim() ||
+        (page.value ? page.options[page.selectedIndex].text.replace(/^.* : /, "") : "ce lien");
+      var a = zone.selectionStart;
+      var x = "[" + texte.replace(/[[\]]/g, "") + "](" + url.replace(/[\s()]/g, encodeURIComponent) + ")";
+      panneau.hidden = true;
+      remplacer(a, zone.selectionEnd, x, a + x.length, a + x.length);
+      $("[data-lien-url]", panneau).value = page.value = "";
+    });
+    panneau.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || e.target.tagName === "BUTTON") return;
+      e.preventDefault(); // Entrée insère le lien, sans enregistrer toute la page
+      $("[data-lien-ok]", panneau).click();
+    });
+  }
+
+  function brancherEtiquettes(boite) {
+    var cache = $("input", boite);
+    var choix = $("select", boite);
+    var ul = $("ul", boite);
+    var valeurs = function () {
+      return cache.value
+        .split(/[;,]/)
+        .map(function (x) {
+          return x.trim();
+        })
+        .filter(Boolean);
+    };
+    var poser = function (l, muet) {
+      cache.value = l.join(", ");
+      ul.innerHTML = l
+        .map(function (x) {
+          var o = Array.prototype.filter.call(choix.options, function (y) {
+            return y.value === x;
+          })[0];
+          var nom = o ? o.text : x + " (n’existe plus)";
+          return (
+            "<li>" +
+            esc(nom) +
+            ' <button type="button" data-oter="' +
+            esc(x) +
+            '" aria-label="Retirer ' +
+            esc(nom) +
+            '">×</button></li>'
+          );
+        })
+        .join("");
+      if (!muet) cache.dispatchEvent(new window.Event("input", { bubbles: true }));
+    };
+    choix.addEventListener("change", function () {
+      if (choix.value && valeurs().indexOf(choix.value) < 0) poser(valeurs().concat(choix.value));
+      choix.value = "";
+    });
+    ul.addEventListener("click", function (e) {
+      var x = e.target.getAttribute("data-oter");
+      if (!x) return;
+      poser(
+        valeurs().filter(function (y) {
+          return y !== x;
+        })
+      );
+      choix.focus();
+    });
+    poser(valeurs(), true);
+  }
+
+  /** Branche tous les champs spéciaux d'un formulaire. */
+  function brancherChamps(racine) {
+    brancherPhotos(racine);
+    $$(".outils-texte", racine).forEach(brancherTexte);
+    $$("[data-etiquettes]", racine).forEach(brancherEtiquettes);
+    $$("[data-lignes]", racine).forEach(brancherLignes);
+    $$("[data-page-pour]", racine).forEach(function (s) {
+      s.addEventListener("change", function () {
+        if (!s.value) return;
+        var e = document.getElementById(s.getAttribute("data-page-pour"));
+        e.value = s.value;
+        e.dispatchEvent(new window.Event("input", { bubbles: true }));
+        s.value = "";
+      });
+    });
+    $$("select[data-autre]", racine).forEach(function (s) {
+      s.addEventListener("change", function () {
+        if (s.value !== "__autre") return;
+        var e = document.createElement("input");
+        e.type = "text";
+        ["id", "name", "required", "aria-describedby"].forEach(function (a) {
+          if (s.hasAttribute(a)) e.setAttribute(a, s.getAttribute(a));
+        });
+        e.placeholder = "Écris ici";
+        s.replaceWith(e);
+        e.focus();
+      });
+    });
+    $$("[data-photo]", racine).forEach(function (b) {
+      var img = $("img", b);
+      var url = $("input[type=text]", b);
+      var retirer = $("[data-retirer-photo]", b);
+      var montrer = function () {
+        var src = adresseImage(url.value);
+        img.hidden = !src;
+        if (src) img.src = src;
+        retirer.hidden = !url.value;
+      };
+      url.addEventListener("input", montrer);
+      // Une image qui ne s'affiche pas ici ne s'affichera pas sur le site : on le dit tout de suite.
+      img.addEventListener("error", function () {
+        if (!img.hidden && url.value) b.classList.add("champ-photo--perdue");
+      });
+      img.addEventListener("load", function () {
+        b.classList.remove("champ-photo--perdue");
+      });
+      retirer.addEventListener("click", function () {
+        url.value = "";
+        $("input[type=file]", b).value = "";
+        b.classList.remove("champ-photo--perdue");
+        url.dispatchEvent(new window.Event("input", { bubbles: true }));
+      });
+    });
   }
 
   function lireFormulaire(form, def) {
@@ -991,55 +1561,213 @@
     );
   }
 
+  /** Adresse d'une ligne sur le site public, ou "" si elle n'a pas de page à elle. */
+  function adressePublique(cle, o) {
+    var s = o.slug || "";
+    if (cle === "actualites") return s ? "/actualites/" + s : "/actualites";
+    if (cle === "evenements") return s ? "/evenements/" + s : "/evenements";
+    if (cle === "clubs") return s ? "/clubs/" + s : "/clubs";
+    if (cle === "editions") return "/evenements/" + (o.evenement || "");
+    if (cle === "sections") return "/clubs/" + (o.club || "") + (s ? "/" + s : "");
+    if (cle === "publications") return "/archives/journaux";
+    if (cle === "annees") return "/archives/annee-" + (o.annee || "");
+    if (cle === "pages") {
+      if (o.rubrique === "hors-menu") return "/" + s;
+      return "/" + (o.rubrique || "") + (s === o.rubrique ? "" : "/" + s);
+    }
+    if (cle === "formulaires" || cle === "questions") return "";
+    return (
+      {
+        agenda: "/actualites/agenda",
+        equipe: "/la-mdl/equipe",
+        faq: "/aide",
+        documents: "/aide/documents",
+        budget: "/la-mdl/budget",
+        lettres: "/actualites/newsletter",
+        contacts: "/aide/contacts",
+        presse: "/presse",
+        lieux: "/evenements/plan"
+      }[cle] || "/"
+    );
+  }
+  function lienSite(adresse, texte, classe) {
+    return (
+      '<a class="' +
+      (classe || "lien") +
+      '" href="' +
+      esc(etat.site + adresse) +
+      '" target="_blank" rel="noopener">' +
+      esc(texte) +
+      "</a>"
+    );
+  }
+
+  /** Ouvre le vrai site avec le changement posé dessus, dans ce navigateur seulement. Rien n'est enregistré. */
+  function ouvrirApercu(onglet, principal, lignes, adresse) {
+    try {
+      localStorage.setItem(
+        "mdl-apercu",
+        JSON.stringify({ t: Date.now(), onglet: onglet, principal: principal, lignes: lignes })
+      );
+    } catch (e) {
+      return message("L’aperçu ne marche pas en navigation privée.", "erreur");
+    }
+    var m = String(adresse || "/").match(/^([^#]*)(#.*)?$/);
+    if (!window.open(m[1] + "?apercu" + (m[2] || ""), "mdl-apercu"))
+      message("Autorise les fenêtres surgissantes pour voir l’aperçu.", "erreur");
+  }
+
+  /** Message avec un bouton (« Annuler », « Voir »). */
+  function messageBouton(texte, bouton, fn) {
+    $$("#messages .message--ok").forEach(function (m) {
+      m.remove();
+    });
+    var p = message(texte, "ok", 12000);
+    var b = document.createElement("button");
+    b.className = "lien lien--clair";
+    b.textContent = bouton;
+    p.appendChild(document.createTextNode(" "));
+    p.appendChild(b);
+    b.addEventListener("click", function () {
+      p.remove();
+      fn();
+    });
+  }
+  function restaurer(id, apres, ligne) {
+    return api("restaurer", Object.assign({ id: id }, ligne ? { ligne: ligne._ligne, v: ligne._v } : {}))
+      .then(function () {
+        etat.schemaPerime = true;
+        message("C’est remis comme avant.", "ok");
+        if (apres) apres();
+      })
+      .catch(echec);
+  }
+
   /** Formulaire d'une ligne (nouvelle si ligne vide). apres() est appelé une fois enregistré. */
   function formulaireLigne(def, ligne, apres, valeursInitiales) {
     var nouvelle = !ligne;
+    var publiable = def.public && !def.reglages;
+    var valide = peut(def.module, "valider");
+    var cacher = def.cacher || [];
     var cols = def.cols.filter(function (c) {
-      return !(def.reglages && c.cle !== "valeur") && c.type !== "auto" && (def.cacher || []).indexOf(c.cle) < 0;
+      if (def.reglages && c.cle !== "valeur") return false;
+      if (c.type === "auto" || cacher.indexOf(c.cle) >= 0) return false;
+      if (!publiable) return true;
+      // La position se règle dans la liste ; l'adresse d'une page est choisie à sa création.
+      return !(estPosition(c) || (!nouvelle && c.cle === "slug"));
+    });
+    var preparer = function (c) {
+      var x = Object.assign({}, c);
+      if (def.reglages) {
+        var t = ligne ? ligne.valeur : "";
+        x.titre = ligne.libelle;
+        x.type = String(t || "").length > 60 ? "long" : c.type;
+      }
+      if (def.cle === "_produits" && c.cle === "image") x.televerser = "merch-image-envoyer";
+      if (TEXTES_RICHES.indexOf(def.cle + "." + c.cle) >= 0) {
+        x.riche = true;
+        x.blocs = ["pages", "sections", "evenements"].indexOf(def.cle) >= 0;
+      }
+      // Le site n'ouvre une nouvelle page que dans ces rubriques.
+      if (nouvelle && def.cle === "pages" && c.cle === "rubrique")
+        x.choix = c.choix.filter(function (y) {
+          return ["la-mdl", "sengager", "archives", "aide"].indexOf(y[0]) >= 0;
+        });
+      return x;
+    };
+    var valeur = function (c) {
+      if (ligne) return ligne[c.cle];
+      if (valeursInitiales && valeursInitiales[c.cle] !== undefined) return valeursInitiales[c.cle];
+      if (!publiable) return "";
+      if (c.cle === "publie" || c.cle === "ouvert" || (def.cle === "lieux" && c.cle === "public")) return "oui";
+      if (c.cle === "annee" && c.requis) return etat.annee;
+      if (c.cle === "date" && c.type === "date") return aujourdhui();
+      return "";
+    };
+    var dessiner = function (c) {
+      return champ(preparer(c), valeur(c));
+    };
+    var fin = [];
+    var rares = [];
+    var debut = cols.filter(function (c) {
+      if (!publiable) return true;
+      if (c.cle === "publie") return !fin.push(c);
+      if (c.avance) return !rares.push(c);
+      return true;
+    });
+    var rarePlein = rares.some(function (c) {
+      return ligne && c.type !== "nombre" && String(ligne[c.cle] || "") && ligne[c.cle] !== "non";
     });
     var html =
       "<h2>" +
-      esc(nouvelle ? "Ajouter" : "Modifier") +
+      esc(nouvelle ? "Ajouter" : publiable ? nomLigne(def, ligne) : "Modifier") +
       " · " +
       esc(def.nom) +
       "</h2>" +
       (def.reglages && ligne ? '<p class="note">' + esc(ligne.aide || "") + "</p>" : "") +
       '<form class="pile formulaire">' +
-      cols
-        .map(function (c) {
-          var v = ligne ? ligne[c.cle] : valeursInitiales ? valeursInitiales[c.cle] : "";
-          return champ(
-            def.reglages
-              ? Object.assign({}, c, { titre: ligne.libelle, type: String(v || "").length > 60 ? "long" : c.type })
-              : def.cle === "_produits" && c.cle === "image"
-                ? Object.assign({}, c, { televerser: "merch-image-envoyer" })
-                : c,
-            v
-          );
-        })
-        .join("") +
-      '<div class="actions"><button class="bouton">Enregistrer</button>' +
-      (!nouvelle && def.actions.indexOf("supprimer") >= 0 && !def.reglages
-        ? '<button type="button" class="bouton bouton--danger" data-suppr>Supprimer</button>'
+      debut.map(dessiner).join("") +
+      (rares.length
+        ? '<details class="replie rares"' +
+          (rarePlein ? " open" : "") +
+          '><summary>Plus d’options</summary><div class="pile">' +
+          rares.map(dessiner).join("") +
+          "</div></details>"
         : "") +
-      (!nouvelle ? '<button type="button" class="lien" data-histo>Historique des modifications</button>' : "") +
-      '</div></form><div class="historique"></div>';
+      '<div class="pied-formulaire">' +
+      fin.map(dessiner).join("") +
+      '<div class="actions"><button class="bouton">Enregistrer</button>' +
+      (publiable && def.cle !== "formulaires" && def.cle !== "questions"
+        ? '<button type="button" class="bouton bouton--clair" data-apercu>Aperçu sur le site</button>'
+        : "") +
+      "</div></div>" +
+      (nouvelle
+        ? ""
+        : '<div class="actions actions--discretes">' +
+          (publiable && def.actions.indexOf("creer") >= 0 && def.cle !== "pages" && def.cle !== "formulaires"
+            ? '<button type="button" class="lien" data-double>Dupliquer</button>'
+            : "") +
+          '<button type="button" class="lien" data-histo>Historique des modifications</button>' +
+          (def.actions.indexOf("supprimer") >= 0 && !def.reglages
+            ? '<button type="button" class="' +
+              (publiable ? "lien lien--danger" : "bouton bouton--danger") +
+              '" data-suppr>Supprimer</button>'
+            : "") +
+          "</div>") +
+      '</form><div class="historique"></div>';
     var boite = ouvrirFenetre(html);
-    brancherPhotos(boite);
+    if (
+      cols.some(function (c) {
+        return preparer(c).riche && c.grand;
+      })
+    )
+      boite.classList.add("fenetre__boite--large");
+    brancherChamps(boite);
     var form = $("form", boite);
     // Une colonne cachée garde sa valeur de départ (par exemple le club d'une partie de page).
     var caches = {};
-    if (nouvelle)
-      (def.cacher || []).forEach(function (k) {
+    if (nouvelle) {
+      cacher.forEach(function (k) {
         if (valeursInitiales && valeursInitiales[k]) caches[k] = valeursInitiales[k];
       });
-    if (def.public && !peut(def.module, "valider") && form.elements.publie) {
+      if (publiable && valeursInitiales && valeursInitiales.ordre) caches.ordre = valeursInitiales.ordre;
+    }
+    if (def.public && !valide && form.elements.publie) {
       var aide = document.createElement("small");
       aide.textContent = "Ta proposition sera mise en ligne après validation par le bureau.";
       form.elements.publie.closest(".champ").appendChild(aide);
     }
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
+    // Nouvelle page : la fin de l'adresse suit le titre tant qu'on ne l'a pas écrite soi-même.
+    if (nouvelle && def.cle === "pages") {
+      var suivre = true;
+      form.elements.slug.addEventListener("input", function () {
+        suivre = !this.value;
+      });
+      form.elements.titre.addEventListener("input", function () {
+        if (suivre) form.elements.slug.value = enAdresse(this.value);
+      });
+    }
+    var enregistrer = function () {
       api("enregistrer", {
         onglet: def.cle,
         ligne: ligne ? ligne._ligne : "",
@@ -1048,19 +1776,80 @@
       })
         .then(function (r) {
           fermerFenetre();
-          message(r.enAttente ? "Enregistré : en attente de validation." : "Enregistré.", "ok");
+          if (def.public) etat.schemaPerime = true; // un nouveau club ou une nouvelle page entre dans les menus déroulants
+          if (r.enAttente) message("Enregistré : en attente de validation.", "ok");
+          else if (publiable && ligne && r.historique)
+            messageBouton("Enregistré. Le site est à jour dans une minute ou deux.", "Annuler", function () {
+              restaurer(r.historique, apres);
+            });
+          else message("Enregistré.", "ok");
           if (apres) apres(r);
         })
         .catch(echec);
+    };
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var perdue = $(".champ-photo--perdue", form);
+      if (
+        perdue &&
+        !window.confirm(
+          "Une image ne s’affiche pas : elle ne s’affichera pas sur le site non plus. Enregistrer quand même ?"
+        )
+      )
+        return;
+      enregistrer();
     });
+    // Un champ obligatoire oublié dans « Plus d'options » : la partie s'ouvre.
+    form.addEventListener(
+      "invalid",
+      function (e) {
+        var d = e.target.closest("details");
+        if (d) d.open = true;
+      },
+      true
+    );
+    var voir = $("[data-apercu]", boite);
+    if (voir)
+      voir.addEventListener("click", function () {
+        var v = lireFormulaire(form, def);
+        Object.keys(v).forEach(function (k) {
+          if (typeof v[k] === "boolean") v[k] = v[k] ? "oui" : "non";
+        });
+        if (form.elements.publie) v.publie = "oui";
+        var o = Object.assign({}, ligne || caches, v);
+        if (!o.slug) o.slug = ligne ? "" : enAdresse(o.titre || o.nom || "apercu") || "apercu";
+        if (ligne && !ligne.slug) o.slug = enAdresse(ligne.titre || ligne.nom);
+        ouvrirApercu(def.cle, def.principal, [{ avant: ligne || null, apres: o }], adressePublique(def.cle, o));
+      });
+    var double = $("[data-double]", boite);
+    if (double)
+      double.addEventListener("click", function () {
+        var copie = Object.assign({}, ligne, { publie: "non" });
+        delete copie.slug;
+        delete copie.id;
+        formulaireLigne(def, null, apres, copie);
+        message("Copie prête : change ce qu’il faut, puis enregistre.", "ok");
+      });
     var suppr = $("[data-suppr]", boite);
     if (suppr)
       suppr.addEventListener("click", function () {
-        if (!window.confirm("Supprimer cette ligne ? Elle restera dans l’historique.")) return;
+        if (
+          !window.confirm(
+            publiable
+              ? "Supprimer « " + nomLigne(def, ligne) + " » du site ? Tu pourras annuler."
+              : "Supprimer cette ligne ? Elle restera dans l’historique."
+          )
+        )
+          return;
         api("supprimer", { onglet: def.cle, ligne: ligne._ligne, v: ligne._v })
-          .then(function () {
+          .then(function (r) {
             fermerFenetre();
-            message("Supprimé.", "ok");
+            if (def.public) etat.schemaPerime = true;
+            if (publiable && r.historique)
+              messageBouton("Supprimé.", "Annuler", function () {
+                restaurer(r.historique, apres);
+              });
+            else message("Supprimé.", "ok");
             if (apres) apres();
           })
           .catch(echec);
@@ -1068,17 +1857,19 @@
     var histo = $("[data-histo]", boite);
     if (histo)
       histo.addEventListener("click", function () {
-        api("historique", { onglet: def.cle, ref: ligne[def.principal] })
+        api("historique", { onglet: def.cle, ref: ligne[def.principal], ligne: ligne._ligne })
           .then(function (r) {
             $(".historique", boite).innerHTML = r.versions.length
               ? '<h3>Historique des modifications</h3><ul class="liste">' +
                 r.versions
                   .map(function (x) {
+                    var quoi = changements(def, x);
                     return (
                       "<li><span>" +
                       date(x.date) +
                       " · " +
                       esc(x.par) +
+                      (quoi ? '<br><span class="petit">' + esc(quoi) + "</span>" : "") +
                       "</span>" +
                       (x.avant
                         ? ' <button class="lien" data-restaurer="' + x.id + '">Revenir à l’état d’avant</button>'
@@ -1089,15 +1880,17 @@
                   .join("") +
                 "</ul>"
               : '<p class="note">Aucune modification faite depuis l’Espace élus.</p>';
+            $(".historique", boite).scrollIntoView({ block: "nearest" });
             $$("[data-restaurer]", boite).forEach(function (b) {
               b.addEventListener("click", function () {
-                api("restaurer", { id: b.getAttribute("data-restaurer") })
-                  .then(function () {
+                restaurer(
+                  b.getAttribute("data-restaurer"),
+                  function () {
                     fermerFenetre();
-                    message("Version restaurée.", "ok");
                     if (apres) apres();
-                  })
-                  .catch(echec);
+                  },
+                  ligne
+                );
               });
             });
           })
@@ -1105,9 +1898,83 @@
       });
   }
 
+  /** « Titre, Texte de la page » : ce qui a changé dans une version de l'historique. */
+  function changements(def, x) {
+    if (!x.avant) return "Création";
+    if (!x.apres) return "Suppression";
+    try {
+      var a = JSON.parse(x.avant);
+      var b = JSON.parse(x.apres);
+      return def.cols
+        .filter(function (c) {
+          return b[c.cle] !== undefined && String(a[c.cle] == null ? "" : a[c.cle]) !== String(b[c.cle]);
+        })
+        .map(function (c) {
+          return c.titre;
+        })
+        .join(", ");
+    } catch (e) {
+      return "";
+    }
+  }
+  function aujourdhui() {
+    var d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+  function enAdresse(t) {
+    return String(t || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/œ/g, "oe")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-/, "")
+      .slice(0, 60)
+      .replace(/-+$/, "");
+  }
+  function estPosition(c) {
+    return c.cle === "ordre" && c.type === "nombre";
+  }
+
+  /** Listes rangées par… : [colonne, du plus récent au plus ancien]. */
+  var RANGEMENTS = {
+    pages: ["rubrique"],
+    faq: ["theme"],
+    equipe: ["annee", 1],
+    budget: ["annee", 1],
+    bas_de_page: ["colonne"],
+    documents: ["categorie"],
+    editions: ["evenement"],
+    publications: ["club"],
+    evenements: ["famille"],
+    lieux: ["niveau"],
+    presse: ["type"]
+  };
+
+  function nomLigne(def, o) {
+    var v = function (k) {
+      return String(o[k] == null ? "" : o[k]).trim();
+    };
+    var t =
+      def.cle === "editions"
+        ? nomChoix("editions", "evenement", v("evenement")) + " " + v("annee")
+        : def.cle === "formulaires"
+          ? v("nom") || v("slug")
+          : def.cle === "chiffres"
+            ? (v("valeur") + " " + v("libelle")).trim()
+            : def.cle === "budget"
+              ? v("poste") + " " + v("annee")
+              : v(def.principal);
+    return t || v("titre") || v("nom") || "(sans titre)";
+  }
+
   function resume(def, o) {
+    var groupe = def.public && (RANGEMENTS[def.cle] || [])[0];
     var cols = def.cols
       .filter(function (c) {
+        if (def.public && (estPosition(c) || c.cle === "publie" || c.cle === "slug" || c.cle === groupe)) return false;
+        if (def.cle === "editions" && c.cle === "annee") return false;
+        if (def.cle === "chiffres" && c.cle === "libelle") return false;
         return !c.avance && c.type !== "long" && c.cle !== def.principal && c.type !== "photo" && c.type !== "image";
       })
       .slice(0, 3);
@@ -1115,17 +1982,22 @@
       .map(function (c) {
         var v = o[c.cle];
         if (v === "" || v == null) return "";
-        if (c.type === "case" || c.cle === "publie") v = vrai(v) ? "✓ " + c.titre : "";
+        if (c.type === "case" || c.cle === "publie") v = vrai(v) ? "✓ " + c.titre.replace(/ \?$/, "") : "";
         else if (c.type === "euros") v = euros(v);
         else if (c.type === "date" || c.type === "dateheure") v = date(v);
+        else if (c.choix) v = nomChoix(def.cle, c.cle, v);
+        else if (c.type === "lien" && /^https/.test(v))
+          v = String(v)
+            .replace(/^https:\/\/(www\.)?/, "")
+            .split("/")[0];
         return v ? "<span>" + esc(v) + "</span>" : "";
       })
       .join("");
   }
 
   /**
-   * Tableau générique d'un onglet : recherche, ajout, modification, export, ordre par glisser-déposer.
-   * options : { titre, filtre(o), apres(), initiales, contexte }
+   * Tableau générique d'un onglet : recherche, groupes, ajout, modification, export, ordre.
+   * options : { filtre(o), apres(), initiales, cacher, sansAide, ouvrir (numéro de ligne à ouvrir), clic(o) }
    */
   function tableau(cle, cible, options) {
     options = options || {};
@@ -1138,122 +2010,273 @@
       }
       return api("lister", { onglet: cle }).then(function (r) {
         var lignes = options.filtre ? r.lignes.filter(options.filtre) : r.lignes;
-        var ordre = def.cols.filter(function (c) {
-          return c.type === "ordre";
-        })[0];
+        var ordre = def.public && def.cols.filter(estPosition)[0];
         if (ordre)
-          lignes.sort(function (a, b) {
-            return (Number(a[ordre.cle]) || 0) - (Number(b[ordre.cle]) || 0);
-          });
+          lignes = lignes
+            .map(function (o, i) {
+              return [Number(o.ordre) || 0, i, o];
+            })
+            .sort(function (a, b) {
+              return a[0] - b[0] || a[1] - b[1];
+            })
+            .map(function (x) {
+              return x[2];
+            });
         var peutCreer = def.actions.indexOf("creer") >= 0 && !def.reglages;
         var peutModifier = def.actions.indexOf("modifier") >= 0;
+        var peutRanger = !!ordre && peutModifier && peut(def.module, "valider") && lignes.length > 1;
+        if (cle === "clubs" && etat.moi.perimetre && etat.moi.perimetre.length) peutRanger = false;
+        var rang = def.public ? RANGEMENTS[cle] : null;
+        // Les groupes gardent l'ordre des lignes ; les années vont de la plus récente à la plus ancienne.
+        var groupes = [];
+        lignes.forEach(function (o) {
+          var k = rang ? String(o[rang[0]] || "") : "";
+          var g = groupes.filter(function (x) {
+            return x[0] === k;
+          })[0];
+          if (g) g[1].push(o);
+          else groupes.push([k, [o]]);
+        });
+        if (rang && rang[1])
+          groupes.sort(function (a, b) {
+            return b[0].localeCompare(a[0]);
+          });
+        else if (
+          rang &&
+          def.cols.filter(function (c) {
+            return c.cle === rang[0] && c.choix;
+          }).length
+        ) {
+          var suite = def.cols
+            .filter(function (c) {
+              return c.cle === rang[0];
+            })[0]
+            .choix.map(function (x) {
+              return Array.isArray(x) ? x[0] : x;
+            });
+          var place = function (g) {
+            var i = suite.indexOf(g[0]);
+            return i < 0 ? 999 : i;
+          };
+          groupes.sort(function (a, b) {
+            return place(a) - place(b);
+          });
+        }
+        var ligneHtml = function (o) {
+          var nom = nomLigne(def, o);
+          var enAttente =
+            def.public &&
+            def.cols.some(function (c) {
+              return c.cle === "publie";
+            }) &&
+            !vrai(o.publie);
+          // Un club ou un pôle ne modifie que ce qu'il a écrit.
+          var fige = !peutModifier || o._mien === false;
+          return (
+            '<li class="ligne' +
+            (enAttente ? " ligne--attente" : "") +
+            '" data-ligne="' +
+            o._ligne +
+            '"><button class="ligne__bouton"' +
+            (fige ? " disabled" : "") +
+            "><strong>" +
+            esc(nom) +
+            "</strong>" +
+            resume(def, o) +
+            (enAttente ? '<em class="pastille">hors ligne</em>' : "") +
+            "</button>" +
+            (peutRanger
+              ? '<span class="ligne__ordre"><button type="button" data-haut aria-label="Monter ' +
+                esc(nom) +
+                '">↑</button><button type="button" data-bas aria-label="Descendre ' +
+                esc(nom) +
+                '">↓</button></span>'
+              : "") +
+            "</li>"
+          );
+        };
+        var replies = groupes.length > 1 && lignes.length > 30;
+        var estOuvert = function (g, i) {
+          if (!replies) return true;
+          if (
+            options.montrer &&
+            g[1].some(function (o) {
+              return o._ligne === options.montrer;
+            })
+          )
+            return true;
+          return options.ouverts ? options.ouverts.indexOf(g[0]) >= 0 : !i;
+        };
         cible.innerHTML =
           '<div class="tableau">' +
-          '<div class="tableau__barre"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans ' +
-          esc(def.nom) +
-          '">' +
+          (def.aide && !options.sansAide ? '<p class="note">' + esc(def.aide) + "</p>" : "") +
+          '<div class="tableau__barre">' +
+          (!def.public || lignes.length > 7
+            ? '<input type="search" placeholder="Rechercher" aria-label="Rechercher dans ' + esc(def.nom) + '">'
+            : "") +
           (peutCreer ? '<button class="bouton" data-ajouter>+ Ajouter</button>' : "") +
+          (peutRanger ? '<button class="bouton bouton--clair" data-ranger>Changer l’ordre</button>' : "") +
           (def.actions.indexOf("exporter") >= 0
             ? '<button class="bouton bouton--clair" data-exporter>Exporter</button>'
             : "") +
           "</div>" +
-          (def.aide && !options.sansAide ? '<p class="note">' + esc(def.aide) + "</p>" : "") +
-          '<ul class="lignes"' +
-          (ordre && peutModifier ? " data-ordre" : "") +
-          ">" +
           (lignes.length
-            ? lignes
-                .map(function (o) {
-                  var nom = o[def.principal] || o.titre || o.nom || "(sans titre)";
-                  var enAttente =
-                    def.public &&
-                    def.cols.some(function (c) {
-                      return c.cle === "publie";
-                    }) &&
-                    !vrai(o.publie);
-                  // Un club ou un pôle ne modifie que ce qu'il a écrit.
-                  var fige = !peutModifier || o._mien === false;
+            ? groupes
+                .map(function (g, i) {
+                  var liste = '<ul class="lignes">' + g[1].map(ligneHtml).join("") + "</ul>";
+                  if (groupes.length < 2) return liste;
                   return (
-                    '<li class="ligne' +
-                    (enAttente ? " ligne--attente" : "") +
-                    '" data-ligne="' +
-                    o._ligne +
+                    '<details class="groupe" data-groupe="' +
+                    esc(g[0]) +
                     '"' +
-                    (ordre && peutModifier ? ' draggable="true"' : "") +
-                    '><button class="ligne__bouton"' +
-                    (fige ? " disabled" : "") +
-                    "><strong>" +
-                    esc(nom) +
-                    "</strong>" +
-                    resume(def, o) +
-                    (enAttente ? '<em class="pastille">hors ligne</em>' : "") +
-                    "</button></li>"
+                    (estOuvert(g, i) ? " open" : "") +
+                    "><summary>" +
+                    esc(nomChoix(cle, rang[0], g[0]) || "À ranger") +
+                    ' <span class="petit">' +
+                    g[1].length +
+                    "</span></summary>" +
+                    liste +
+                    "</details>"
                   );
                 })
                 .join("")
-            : '<li class="vide">Rien pour l’instant.</li>') +
-          "</ul></div>";
-        var recharger = function () {
-          tableau(cle, cible, options);
+            : '<ul class="lignes"><li class="vide">Rien pour l’instant.</li></ul>') +
+          "</div>";
+        // Après un enregistrement, la liste revient comme elle était, avec la ligne changée sous les yeux.
+        var recharger = function (x) {
+          var ouverts = $$(".groupe", cible)
+            .filter(function (g) {
+              return g.open;
+            })
+            .map(function (g) {
+              return g.getAttribute("data-groupe");
+            });
+          tableau(
+            cle,
+            cible,
+            Object.assign({}, options, { ouvrir: 0, ouverts: ouverts, montrer: (x && x.ligne) || 0 })
+          ).catch(echec);
           if (options.apres) options.apres();
+        };
+        var parNumero = function (n) {
+          return r.lignes.filter(function (x) {
+            return x._ligne === n;
+          })[0];
+        };
+        var ouvrir = function (o) {
+          if (options.clic) options.clic(o);
+          else formulaireLigne(def, o, recharger);
         };
         $$(".ligne__bouton", cible).forEach(function (b) {
           b.addEventListener("click", function () {
-            var n = Number(b.parentNode.getAttribute("data-ligne"));
-            var o = r.lignes.filter(function (x) {
-              return x._ligne === n;
-            })[0];
-            formulaireLigne(def, o, recharger);
+            ouvrir(parNumero(Number(b.parentNode.getAttribute("data-ligne"))));
           });
         });
         var ajouter = $("[data-ajouter]", cible);
         if (ajouter)
           ajouter.addEventListener("click", function () {
-            formulaireLigne(def, null, recharger, options.initiales);
+            // La nouvelle ligne va à la fin de la liste (avant, sans position, elle passait en premier).
+            var dernier = lignes.reduce(function (m, o) {
+              return Math.max(m, Number(o.ordre) || 0);
+            }, 0);
+            formulaireLigne(
+              def,
+              null,
+              recharger,
+              Object.assign({}, options.initiales, ordre ? { ordre: dernier + 10 } : {})
+            );
           });
         var exp = $("[data-exporter]", cible);
         if (exp)
           exp.addEventListener("click", function () {
             exporter(cle);
           });
-        $("input[type=search]", cible).addEventListener("input", function () {
-          var q = this.value.toLowerCase();
-          $$(".ligne", cible).forEach(function (li) {
-            li.hidden = q && li.textContent.toLowerCase().indexOf(q) < 0;
+        var cherche = $("input[type=search]", cible);
+        if (cherche)
+          cherche.addEventListener("input", function () {
+            var q = this.value.toLowerCase();
+            $$(".ligne", cible).forEach(function (li) {
+              li.hidden = q && li.textContent.toLowerCase().indexOf(q) < 0;
+            });
+            $$(".groupe", cible).forEach(function (g, i) {
+              g.hidden = !$(".ligne:not([hidden])", g);
+              g.open = q ? true : !(replies && i);
+            });
           });
-        });
-        if (ordre && peutModifier) glisser($(".lignes", cible), cle);
+        if (peutRanger) brancherOrdre(cible, cle, recharger);
+        var montree = options.montrer && $('[data-ligne="' + options.montrer + '"]', cible);
+        if (montree) {
+          montree.classList.add("ligne--changee");
+          montree.scrollIntoView({ block: "nearest" });
+        }
+        if (options.ouvrir && parNumero(options.ouvrir) && peutModifier) ouvrir(parNumero(options.ouvrir));
       });
     });
   }
 
-  function glisser(liste, cle) {
+  /** « Changer l'ordre » : flèches (téléphone, clavier) ou glisser (souris), puis un seul enregistrement. */
+  function brancherOrdre(cible, cle, recharger) {
+    var boite = $(".tableau", cible);
+    var bouton = $("[data-ranger]", cible);
     var tenu = null;
-    liste.addEventListener("dragstart", function (e) {
-      tenu = e.target.closest(".ligne");
+    bouton.addEventListener("click", function () {
+      if (boite.classList.contains("en-ordre")) {
+        api("reordonner", {
+          onglet: cle,
+          lignes: $$(".ligne", boite).map(function (li) {
+            return Number(li.getAttribute("data-ligne"));
+          })
+        })
+          .then(function () {
+            modifsEnAttente = false;
+            message("Ordre enregistré.", "ok");
+            recharger();
+          })
+          .catch(echec);
+        return;
+      }
+      boite.classList.add("en-ordre");
+      bouton.textContent = "Enregistrer l’ordre";
+      bouton.classList.remove("bouton--clair");
+      var non = document.createElement("button");
+      non.className = "lien";
+      non.textContent = "Annuler";
+      non.addEventListener("click", function () {
+        modifsEnAttente = false;
+        recharger();
+      });
+      bouton.after(non);
+      $$("[data-ajouter], [data-exporter], input[type=search]", boite).forEach(function (x) {
+        x.hidden = true;
+      });
+      $$(".ligne", boite).forEach(function (li) {
+        li.hidden = false;
+        li.draggable = true;
+        $(".ligne__bouton", li).disabled = true;
+      });
+    });
+    boite.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-haut], [data-bas]");
+      if (!b) return;
+      deplacer(b.closest(".ligne"), b.hasAttribute("data-haut") ? -1 : 1);
+      modifsEnAttente = true;
+      b.focus();
+    });
+    boite.addEventListener("dragstart", function (e) {
+      tenu = e.target.closest && e.target.closest(".ligne");
       if (tenu) tenu.classList.add("ligne--tenue");
     });
-    liste.addEventListener("dragover", function (e) {
-      e.preventDefault();
+    boite.addEventListener("dragover", function (e) {
       var sur = e.target.closest(".ligne");
-      if (!tenu || !sur || sur === tenu) return;
+      if (!tenu || !sur || sur === tenu || sur.parentNode !== tenu.parentNode) return; // on reste dans son groupe
+      e.preventDefault();
       var r = sur.getBoundingClientRect();
-      liste.insertBefore(tenu, e.clientY > r.top + r.height / 2 ? sur.nextSibling : sur);
+      sur.parentNode.insertBefore(tenu, e.clientY > r.top + r.height / 2 ? sur.nextSibling : sur);
+      modifsEnAttente = true;
     });
-    liste.addEventListener("dragend", function () {
-      if (!tenu) return;
-      tenu.classList.remove("ligne--tenue");
+    boite.addEventListener("dragend", function () {
+      if (tenu) tenu.classList.remove("ligne--tenue");
       tenu = null;
-      api("reordonner", {
-        onglet: cle,
-        lignes: $$(".ligne", liste).map(function (li) {
-          return Number(li.getAttribute("data-ligne"));
-        })
-      })
-        .then(function () {
-          message("Ordre enregistré.", "ok");
-        })
-        .catch(echec);
     });
   }
 
@@ -7354,52 +8377,619 @@
       .catch(echec);
   };
 
+  /* ================================================================== Édition du site */
+
+  /**
+   * Écrans de réglages : { clé: [titre, explication, page du site, réglages] }. Chaque écran s'enregistre d'un coup.
+   */
+  var ECRANS_REGLAGES = {
+    bandeau: [
+      "Annonce en haut du site",
+      "Un bandeau rose en haut de toutes les pages : ouverture d’une billetterie, vote, date limite…",
+      "/",
+      ["bandeau_texte", "bandeau_lien", "bandeau_fin", "bandeau_mode"]
+    ],
+    accueil: [
+      "Photo et textes de l’accueil",
+      "La grande photo, le titre et la vidéo tout en haut de la page d’accueil.",
+      "/",
+      [
+        "accueil_photo",
+        "accueil_photo_credit",
+        "accueil_surtitre",
+        "accueil_titre",
+        "accueil_accroche",
+        "video_youtube",
+        "accueil_video_texte"
+      ]
+    ],
+    infos: [
+      "Adhésion, année et contact",
+      "Ces informations sont reprises partout sur le site.",
+      "/adherer",
+      ["adhesion_prix", "adhesion_lien", "annee_scolaire", "email_contact", "adresse"]
+    ],
+    rapport: [
+      "Bilan du rapport annuel",
+      "Les chiffres et le bilan de la page « Rapport annuel ». Le titre et le texte de la page se changent dans « Textes des pages ».",
+      "/la-mdl/rapport-annuel",
+      ["rapport_chiffres", "rapport_reussites", "rapport_ameliorer"]
+    ],
+    histoire: [
+      "Grandes dates et calendrier",
+      "La frise de « Notre histoire », l’année mois par mois et la version des statuts de « Comment fonctionne la MDL ? ».",
+      "/la-mdl/histoire",
+      ["frise_dates", "calendrier_mdl", "statuts_version"]
+    ],
+    messages: [
+      "Page introuvable, chargement et adresse",
+      "On y touche rarement.",
+      "/page-introuvable",
+      ["erreur_titre", "erreur_texte", "chargement_texte", "site_url"]
+    ]
+  };
+
+  /** L'accueil de l'édition, par endroit du site : [écran, nom, explication, mots pour la recherche, module]. */
+  var PLAN_EDITION = [
+    [
+      "Page d’accueil",
+      [
+        [
+          "bandeau",
+          "Annonce en haut du site",
+          "Le bandeau rose, sur toutes les pages",
+          "bandeau alerte message urgent"
+        ],
+        ["accueil", "Photo et textes de l’accueil", "Grande photo, titre, vidéo", "image titre video youtube credit"],
+        ["tuiles", "Grandes photos", "Les six photos « Ce que fait la MDL »", "tuiles images accueil"],
+        ["chiffres", "Grands chiffres", "Adhérents, clubs, année de création…", "nombre statistiques accueil"]
+      ]
+    ],
+    [
+      "Pages",
+      [
+        [
+          "pages",
+          "Textes des pages",
+          "Qui sommes-nous, Histoire, S’engager, Mentions légales…",
+          "texte page parents confidentialite presse"
+        ],
+        ["faq", "Questions fréquentes", "Les réponses de la page Aide", "faq aide"],
+        ["documents", "Documents à télécharger", "Statuts, rapports, fiches", "pdf statuts fichiers"],
+        ["rapport", "Bilan du rapport annuel", "Chiffres, réussites, améliorations", "rapport bilan"],
+        [
+          "histoire",
+          "Grandes dates et calendrier",
+          "La frise et l’année mois par mois",
+          "frise histoire dates statuts"
+        ],
+        ["budget", "Budget", "Les chiffres de « Où va ton adhésion ? »", "argent comptes depenses recettes"]
+      ]
+    ],
+    [
+      "Équipe et contact",
+      [
+        ["equipe", "Équipe", "Les élus, année par année", "elus president bureau photo membres"],
+        [
+          "infos",
+          "Adhésion, année et contact",
+          "Prix, lien HelloAsso, mail, adresse",
+          "prix adhesion helloasso adresse mail annee"
+        ],
+        ["contacts", "Contacts", "Qui reçoit les messages du site", "mail adresse formulaire"]
+      ]
+    ],
+    [
+      "Événements et clubs",
+      [
+        [
+          "#/evenements/site",
+          "Pages des événements",
+          "Bals, tournois, pulls, yearbook, salles",
+          "soiree bal pull yearbook foyer",
+          "evenements"
+        ],
+        [
+          "editions",
+          "Éditions passées",
+          "Dates, affiches et photos de chaque année",
+          "archives photos affiche",
+          "evenements"
+        ],
+        ["#/clubs", "Clubs", "Descriptions, horaires, responsables", "horaire logo responsable", "clubs"],
+        ["publications", "Journaux et publications", "Les numéros du Capharnaüm", "journal capharnaum"]
+      ]
+    ],
+    [
+      "Formulaires et menus",
+      [
+        ["formulaires", "Formulaires", "Ouvrir, fermer, changer les questions", "questions candidature inscription"],
+        ["menu_mobile", "Menu du téléphone", "Les boutons en bas de l’écran", "menu mobile navigation"],
+        ["bas_de_page", "Bas de page", "Liens rapides, contacts, réseaux", "pied footer instagram reseaux"]
+      ]
+    ],
+    [
+      "Archives et réglages rares",
+      [
+        ["annees", "Années de la MDL", "Une page d’archives par année", "archives presidence"],
+        ["presse", "Presse", "Les articles sur la MDL", "journal article"],
+        ["lettres", "Newsletters envoyées", "La liste se remplit toute seule", "newsletter lettre"],
+        ["lieux", "Lieux du plan", "Le plan interactif du lycée", "plan salle carte"],
+        [
+          "messages",
+          "Page introuvable, chargement et adresse",
+          "Les petits textes techniques",
+          "erreur 404 dragon chargement domaine"
+        ]
+      ]
+    ]
+  ];
+
+  /** Où se modifie une ligne ou un réglage : l'adresse de l'écran, avec la ligne à ouvrir. */
+  function ecranDe(onglet, ligne, cle) {
+    if (onglet === "reglages") {
+      var e = Object.keys(ECRANS_REGLAGES).filter(function (k) {
+        return ECRANS_REGLAGES[k][3].indexOf(cle) >= 0;
+      })[0];
+      return "#/site/" + (e || "infos");
+    }
+    if (onglet === "questions") return "#/site/formulaires/" + encodeURIComponent(cle || "");
+    return "#/site/" + onglet + (ligne ? "/l" + ligne : "");
+  }
+  function nomOnglet(cle) {
+    return cle === "reglages" ? "Réglages du site" : etat.schema && etat.schema[cle] ? etat.schema[cle].nom : cle;
+  }
+
   ROUTES.site = function (p) {
     chargerSchema()
       .then(function (s) {
-        var publics = Object.keys(s).filter(function (k) {
-          return s[k].public && s[k].module === "site";
-        });
-        if (p[0] && s[p[0]]) {
-          var v = vue(
-            '<p><a href="#/site">← Édition du site</a></p>' +
-              titre(
-                s[p[0]].nom,
-                '<a class="bouton bouton--clair" href="' +
-                  esc(etat.site) +
-                  '" target="_blank" rel="noopener">Voir le site</a>'
-              ) +
-              '<div id="zone"></div>'
-          );
-          return tableau(p[0], $("#zone", v));
-        }
-        vue(
-          titre(
-            "Édition du site",
-            '<a class="bouton bouton--clair" href="' +
-              esc(etat.site) +
-              '" target="_blank" rel="noopener">Voir le site</a>'
-          ) +
-            '<p class="note">Les changements apparaissent sur le site en quelques minutes. Les actualités, l’agenda, les événements et les clubs se gèrent dans leurs modules.</p>' +
-            '<ul class="cartes">' +
-            publics
-              .map(function (k) {
-                return (
-                  '<li class="carte"><a href="#/site/' +
-                  k +
-                  '"><strong>' +
-                  esc(s[k].nom) +
-                  '</strong><span class="petit">' +
-                  esc(s[k].aide || "").slice(0, 120) +
-                  "</span></a></li>"
-                );
-              })
-              .join("") +
-            "</ul>"
+        var cle = p[0] || "";
+        if (!cle) return accueilSite();
+        if (cle === "reglages") return (location.hash = "#/site/infos");
+        if (ECRANS_REGLAGES[cle]) return pageReglagesSite(cle);
+        if (cle === "formulaires" && p[1] && !/^l\d+$/.test(p[1])) return pageFormulaireSite(p[1]);
+        if (!s[cle] || !s[cle].public) return accueilSite();
+        var ligne = Number((String(p[1] || "").match(/^l(\d+)$/) || [])[1] || 0);
+        var adresse = adressePublique(cle, {}).replace(/\/$/, "") || "/";
+        var v = vue(
+          retourSite() +
+            titre(
+              s[cle].nom,
+              ["publications", "formulaires", "annees", "editions", "pages"].indexOf(cle) < 0
+                ? lienSite(adresse, "Voir sur le site", "bouton bouton--clair")
+                : ""
+            ) +
+            '<div id="zone"></div>'
         );
+        var options = { ouvrir: cle === "formulaires" ? 0 : ligne };
+        if (cle === "formulaires")
+          options.clic = function (o) {
+            location.hash = "#/site/formulaires/" + encodeURIComponent(o.slug);
+          };
+        return tableau(cle, $("#zone", v), options);
       })
       .catch(echec);
   };
+  function retourSite(texte, adresse) {
+    return '<p><a href="' + (adresse || "#/site") + '">← ' + esc(texte || "Édition du site") + "</a></p>";
+  }
+
+  function accueilSite() {
+    var s = etat.schema;
+    var visible = function (x) {
+      if (x[0].charAt(0) === "#") return peut(x[4], "voir");
+      if (ECRANS_REGLAGES[x[0]]) return !!s.reglages;
+      return !!s[x[0]];
+    };
+    var adresse = function (x) {
+      return x[0].charAt(0) === "#" ? x[0] : "#/site/" + x[0];
+    };
+    var v = vue(
+      titre("Édition du site", lienSite("/", "Voir le site", "bouton bouton--clair")) +
+        '<form class="recherche-site" role="search"><label for="cherche-site">Que veux-tu changer ?</label>' +
+        '<div><input type="search" id="cherche-site" placeholder="Un mot ou une phrase du site : « 15 € », « foyer », « Musica »…" autocomplete="off"><button class="bouton">Chercher</button></div></form>' +
+        '<div id="trouves"></div>' +
+        '<div id="plan-site">' +
+        '<div class="raccourcis-site">' +
+        (s.actualites && s.actualites.actions.indexOf("creer") >= 0
+          ? '<button class="bouton" data-nouveau="actualites">+ Écrire un article</button>'
+          : "") +
+        (s.agenda && s.agenda.actions.indexOf("creer") >= 0
+          ? '<button class="bouton" data-nouveau="agenda">+ Ajouter une date</button>'
+          : "") +
+        (s.reglages ? '<a class="bouton bouton--clair" href="#/site/bandeau">Annonce en haut du site</a>' : "") +
+        '</div><div id="controles"></div><div class="plan-site">' +
+        PLAN_EDITION.map(function (g) {
+          var liste = g[1].filter(visible);
+          if (!liste.length) return "";
+          return (
+            '<section class="bloc"><h2>' +
+            g[0] +
+            "</h2><ul>" +
+            liste
+              .map(function (x) {
+                return (
+                  '<li><a href="' +
+                  adresse(x) +
+                  '"><strong>' +
+                  esc(x[1]) +
+                  '</strong><span class="petit">' +
+                  esc(x[2]) +
+                  '</span></a><span data-compte-site="' +
+                  esc(x[0]) +
+                  '"></span></li>'
+                );
+              })
+              .join("") +
+            "</ul></section>"
+          );
+        }).join("") +
+        '</div><div id="recents"></div></div>'
+    );
+    $$("[data-nouveau]", v).forEach(function (b) {
+      b.addEventListener("click", function () {
+        formulaireLigne(s[b.getAttribute("data-nouveau")], null, null);
+      });
+    });
+    brancherRecherche(v, visible, adresse);
+    api("site-etat")
+      .then(function (r) {
+        if (!document.contains(v) || !$("#controles", v)) return;
+        montrerControles(v, r);
+      })
+      .catch(echec);
+  }
+
+  function montrerControles(v, r) {
+    $$("[data-compte-site]", v).forEach(function (x) {
+      var cle = x.getAttribute("data-compte-site");
+      var c = r.comptes[cle];
+      if (cle === "bandeau") x.innerHTML = r.bandeau ? '<em class="pastille">affichée</em>' : "";
+      else if (c && c.caches) x.innerHTML = '<em class="pastille">' + c.caches + " hors ligne</em>";
+    });
+    var ligne = function (p) {
+      return (
+        "<li><span>" +
+        esc(p.texte) +
+        '</span><a class="lien" href="' +
+        esc(ecranDe(p.onglet, p.ligne, p.cle)) +
+        '">Corriger</a></li>'
+      );
+    };
+    var graves = r.problemes.filter(function (p) {
+      return p.grave;
+    });
+    var autres = r.problemes.filter(function (p) {
+      return !p.grave;
+    });
+    $("#controles", v).innerHTML =
+      (graves.length
+        ? '<section class="alerte alerte--haute"><h2>À corriger</h2><ul class="liste">' +
+          graves.map(ligne).join("") +
+          "</ul></section>"
+        : "") +
+      (autres.length
+        ? '<details class="bloc"><summary>' +
+          (autres.length > 1 ? autres.length + " détails à vérifier" : "1 détail à vérifier") +
+          ' sur le site</summary><ul class="liste">' +
+          autres.map(ligne).join("") +
+          "</ul></details>"
+        : "") +
+      (!r.problemes.length
+        ? '<p class="note">Contrôle du site : rien à corriger (liens, formulaires, photos de soirée, coordonnées).</p>'
+        : "");
+    var peutDefaire = peut("site", "valider");
+    $("#recents", v).innerHTML = r.recents.length
+      ? '<details class="bloc"><summary>Derniers changements</summary><ul class="liste">' +
+        r.recents
+          .map(function (h) {
+            return (
+              "<li><span><strong>" +
+              esc(h.onglet === "editions" ? nomChoix("editions", "evenement", h.quoi) : h.quoi || "(sans titre)") +
+              '</strong> · <span class="petit">' +
+              esc(nomOnglet(h.onglet)) +
+              "<br>" +
+              { ajout: "Ajouté", suppression: "Supprimé", modification: "Modifié" }[h.type] +
+              " par " +
+              esc(h.par) +
+              ", " +
+              date(h.date) +
+              "</span></span>" +
+              (peutDefaire && h.type !== "ajout"
+                ? '<button class="bouton bouton--clair" data-defaire="' +
+                  h.id +
+                  '">' +
+                  (h.type === "suppression" ? "Remettre" : "Annuler ce changement") +
+                  "</button>"
+                : "") +
+              "</li>"
+            );
+          })
+          .join("") +
+        "</ul></details>"
+      : "";
+    $$("[data-defaire]", v).forEach(function (b) {
+      b.addEventListener("click", function () {
+        restaurer(b.getAttribute("data-defaire"), accueilSite);
+      });
+    });
+  }
+
+  /** Recherche : les écrans tout de suite, puis tous les textes du site avec « Chercher » (ou Entrée). */
+  function brancherRecherche(v, visible, adresse) {
+    var champCherche = $("#cherche-site", v);
+    var zone = $("#trouves", v);
+    var numero = 0;
+    var simple = function (t) {
+      return enAdresse(t).replace(/-/g, " ");
+    };
+    var ecrans = function (q) {
+      var res = [];
+      PLAN_EDITION.forEach(function (g) {
+        g[1].filter(visible).forEach(function (x) {
+          if (simple(x[1] + " " + x[2]).indexOf(q) >= 0 || (" " + x[3]).indexOf(" " + q) >= 0) res.push(x);
+        });
+      });
+      return res;
+    };
+    var dessiner = function (q, textes, total) {
+      var l = ecrans(simple(q));
+      $("#plan-site", v).hidden = !!q;
+      if (!q) return (zone.innerHTML = "");
+      zone.innerHTML =
+        (l.length
+          ? '<section class="bloc"><h2>Écrans</h2><ul class="liste">' +
+            l
+              .map(function (x) {
+                return (
+                  '<li><a href="' +
+                  adresse(x) +
+                  '"><strong>' +
+                  esc(x[1]) +
+                  '</strong></a><span class="petit">' +
+                  esc(x[2]) +
+                  "</span></li>"
+                );
+              })
+              .join("") +
+            "</ul></section>"
+          : "") +
+        (textes
+          ? '<section class="bloc"><h2>Dans les textes du site</h2>' +
+            (textes.length
+              ? '<ul class="liste">' +
+                textes
+                  .map(function (x) {
+                    return (
+                      '<li><span><a href="' +
+                      esc(ecranDe(x.onglet, x.ligne, x.cle)) +
+                      '"><strong>' +
+                      esc(x.onglet === "editions" ? nomChoix("editions", "evenement", x.nom) : x.nom) +
+                      '</strong></a> · <span class="petit">' +
+                      esc(nomOnglet(x.onglet)) +
+                      "<br>" +
+                      esc(x.extrait) +
+                      "</span></span></li>"
+                    );
+                  })
+                  .join("") +
+                "</ul>" +
+                (total > textes.length
+                  ? '<p class="note">Et ' + (total - textes.length) + " autres : précise ta recherche.</p>"
+                  : "")
+              : '<p class="note">Aucun texte ne contient « ' + esc(q) + " ». Essaie avec moins de mots.</p>") +
+            "</section>"
+          : '<p class="note">Appuie sur « Chercher » pour chercher aussi dans tous les textes du site.</p>');
+    };
+    champCherche.addEventListener("input", function () {
+      numero++;
+      dessiner(this.value.trim());
+    });
+    $(".recherche-site", v).addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = champCherche.value.trim();
+      if (q.length < 3) return message("Écris au moins trois lettres.", "erreur");
+      var n = ++numero;
+      api("site-chercher", { q: q })
+        .then(function (r) {
+          if (n === numero) dessiner(q, r.resultats, r.total);
+        })
+        .catch(echec);
+    });
+  }
+
+  /** Un écran de réglages : tous les champs ensemble, un seul bouton Enregistrer. */
+  function pageReglagesSite(cle) {
+    var e = ECRANS_REGLAGES[cle];
+    api("site-reglages")
+      .then(function (r) {
+        var liste = e[3]
+          .map(function (k) {
+            return r.reglages.filter(function (x) {
+              return x.cle === k;
+            })[0];
+          })
+          .filter(Boolean);
+        var montre = function (x) {
+          return x.valeur || x.defaut;
+        };
+        var v = vue(
+          retourSite() +
+            titre(e[0], lienSite(e[2], "Voir sur le site", "bouton bouton--clair")) +
+            '<p class="note">' +
+            esc(e[1]) +
+            "</p>" +
+            '<form class="pile bloc formulaire">' +
+            liste
+              .map(function (x) {
+                var c = { cle: x.cle, titre: x.nom, aide: x.aide, type: x.type };
+                if (/^choix:/.test(x.type)) {
+                  c.type = "choix";
+                  c.choix = x.type.slice(6).split("|");
+                }
+                if (x.type === "interne") {
+                  c.type = "lien";
+                  c.interne = true;
+                }
+                if (x.cle === "bandeau_texte" || x.cle === "erreur_texte") c.type = "long";
+                return champ(c, montre(x));
+              })
+              .join("") +
+            (r.modifiable
+              ? '<div class="actions"><button class="bouton">Enregistrer</button><button type="button" class="bouton bouton--clair" data-apercu>Aperçu sur le site</button>' +
+                (cle === "bandeau" && liste[0].valeur
+                  ? '<button type="button" class="lien" data-vider>Retirer l’annonce</button>'
+                  : "") +
+                "</div>"
+              : '<p class="note">Seul le bureau modifie ces réglages.</p>') +
+            "</form>"
+        );
+        var form = $("form", v);
+        brancherChamps(form);
+        if (!r.modifiable)
+          $$("input, select, textarea, button", form).forEach(function (x) {
+            x.disabled = true;
+          });
+        /** Seulement ce qui a changé (un texte d'origine laissé tel quel ne compte pas). */
+        var changes = function () {
+          var res = {};
+          liste.forEach(function (x) {
+            var n = form.elements[x.cle].value.trim();
+            var a = montre(x).trim();
+            if (/^(paires|liste)/.test(x.type))
+              a = a
+                .split("\n")
+                .map(function (l) {
+                  return l
+                    .split("|")
+                    .map(function (y) {
+                      return y.trim();
+                    })
+                    .join(" | ");
+                })
+                .join("\n");
+            if (n !== a) res[x.cle] = n;
+          });
+          return res;
+        };
+        var suivre = function () {
+          modifsEnAttente = Object.keys(changes()).length > 0;
+        };
+        form.addEventListener("input", suivre);
+        form.addEventListener("change", suivre);
+        var sauver = function (valeurs) {
+          var avant = {};
+          Object.keys(valeurs).forEach(function (k) {
+            avant[k] = liste.filter(function (x) {
+              return x.cle === k;
+            })[0].valeur;
+          });
+          return api("site-reglages-enregistrer", { valeurs: valeurs, avant: avant })
+            .then(function () {
+              modifsEnAttente = false;
+              if (valeurs.annee_scolaire) etat.annee = valeurs.annee_scolaire;
+              message("Enregistré. Le site est à jour dans une minute ou deux.", "ok");
+              pageReglagesSite(cle);
+            })
+            .catch(echec);
+        };
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var valeurs = changes();
+          if (!Object.keys(valeurs).length) return message("Rien n’a changé.");
+          sauver(valeurs);
+        });
+        var voir = $("[data-apercu]", form);
+        if (voir)
+          voir.addEventListener("click", function () {
+            ouvrirApercu(
+              "reglages",
+              "cle",
+              liste.map(function (x) {
+                return { avant: { cle: x.cle }, apres: { cle: x.cle, valeur: form.elements[x.cle].value.trim() } };
+              }),
+              e[2]
+            );
+          });
+        var vider = $("[data-vider]", form);
+        if (vider)
+          vider.addEventListener("click", function () {
+            sauver({ bandeau_texte: "" });
+          });
+      })
+      .catch(echec);
+  }
+
+  /** Un formulaire du site : ses réglages, où il s'affiche, et ses questions. */
+  function pageFormulaireSite(slug) {
+    api("lister", { onglet: "formulaires" })
+      .then(function (r) {
+        var def = etat.schema.formulaires;
+        var f = r.lignes.filter(function (x) {
+          return String(x.slug) === slug;
+        })[0];
+        if (!f) {
+          location.hash = "#/site/formulaires";
+          return;
+        }
+        var recharger = function () {
+          pageFormulaireSite(slug);
+        };
+        var v = vue(
+          retourSite("Formulaires", "#/site/formulaires") +
+            titre(
+              nomLigne(def, f),
+              def.actions.indexOf("modifier") >= 0
+                ? '<button class="bouton" id="regler">Réglages du formulaire</button>'
+                : ""
+            ) +
+            '<section class="bloc"><p><strong>' +
+            (vrai(f.ouvert) ? "Ouvert" : "Fermé") +
+            "</strong>" +
+            (f.ouverture ? " · ouvre le " + date(f.ouverture) : "") +
+            (f.fermeture ? " · ferme le " + date(f.fermeture) : "") +
+            (vrai(f.adherents) ? " · réservé aux adhérents" : "") +
+            '</p><p id="pose" class="petit"></p></section><h2>Questions</h2><div id="zone"></div>'
+        );
+        var b = $("#regler", v);
+        if (b)
+          b.addEventListener("click", function () {
+            formulaireLigne(def, f, function () {
+              location.hash === "#/site/formulaires/" + encodeURIComponent(slug) ? recharger() : 0;
+            });
+          });
+        tableau("questions", $("#zone", v), {
+          filtre: function (o) {
+            return String(o.formulaire) === slug;
+          },
+          initiales: { formulaire: slug, type: "text" },
+          cacher: ["formulaire"]
+        }).catch(echec);
+        // Où est-il affiché ? Un formulaire qui n'est posé nulle part ne se voit pas.
+        Promise.all(
+          ["pages", "sections", "evenements"].map(function (k) {
+            return etat.schema[k] ? api("lister", { onglet: k }) : { lignes: [] };
+          })
+        )
+          .then(function (x) {
+            var ou = [];
+            ["pages", "sections", "evenements"].forEach(function (k, i) {
+              x[i].lignes.forEach(function (o) {
+                if (String(o.corps || o.description || "").indexOf("[form:" + slug + "]") >= 0)
+                  ou.push(lienSite(adressePublique(k, o), o.titre || o.nom));
+              });
+            });
+            var n = $("#pose", v);
+            if (!n) return;
+            if (slug === "contact") ou.push(lienSite("/aide/contacts", "Contacts"));
+            n.innerHTML = ou.length
+              ? "Affiché sur : " + ou.join(", ")
+              : "Il n’est affiché sur aucune page. Ouvre une page dans « Textes des pages », puis « Insérer un bloc… » et choisis ce formulaire.";
+          })
+          .catch(echec);
+      })
+      .catch(echec);
+  }
 
   var THEMES_REGLAGES = [
     ["Messages vus par les élèves", /^(statut_texte_|distribution_infos)/],
